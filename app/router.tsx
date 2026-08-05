@@ -8,6 +8,7 @@ import { useAuthStore } from "../feature/auth/store/auth-store";
 
 import { MainLayout } from "../layouts/MainLayout";
 
+import { CaixaPage } from "../pages/CaixaPage";
 import { HomePage } from "../pages/HomePage";
 import { LoginPage } from "../pages/LoginPage";
 import { PlaceholderPage } from "../pages/PlaceholderPage";
@@ -52,12 +53,7 @@ export function AppRouter() {
 
         <Route
           path="caixa"
-          element={
-            <PlaceholderPage
-              titulo="Caixa"
-              descricao="A abertura, movimentação e o fechamento do caixa serão implementados aqui."
-            />
-          }
+          element={<CaixaPage />}
         />
 
         <Route
