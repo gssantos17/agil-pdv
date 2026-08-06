@@ -11,6 +11,7 @@ import { MainLayout } from "../layouts/MainLayout";
 import { CaixaPage } from "../pages/CaixaPage";
 import { HomePage } from "../pages/HomePage";
 import { LoginPage } from "../pages/LoginPage";
+import { PdvPage } from "../pages/PdvPage";
 import { PlaceholderPage } from "../pages/PlaceholderPage";
 
 export function AppRouter() {
@@ -43,12 +44,7 @@ export function AppRouter() {
 
         <Route
           path="pdv"
-          element={
-            <PlaceholderPage
-              titulo="Ponto de venda"
-              descricao="A tela de vendas será implementada aqui."
-            />
-          }
+          element={<PdvPage />}
         />
 
         <Route
