@@ -7,7 +7,9 @@ import {
 
 import {
   type FormEvent,
+  forwardRef,
   useEffect,
+  useImperativeHandle,
   useRef,
   useState,
 } from "react";
@@ -20,14 +22,25 @@ interface BuscarProdutoPdvProps {
   onAdicionarProduto: (produto: ProdutoPdv) => void;
 }
 
+export interface BuscarProdutoPdvRef {
+  focar: () => void;
+  limpar: () => void;
+}
+
 const formatadorMoeda = new Intl.NumberFormat("pt-BR", {
   style: "currency",
   currency: "BRL",
 });
 
-export function BuscarProdutoPdv({
-  onAdicionarProduto,
-}: BuscarProdutoPdvProps) {
+export const BuscarProdutoPdv = forwardRef<
+  BuscarProdutoPdvRef,
+  BuscarProdutoPdvProps
+>(function BuscarProdutoPdv(
+  {
+    onAdicionarProduto,
+  },
+  ref
+) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [termo, setTermo] = useState("");
@@ -35,11 +48,15 @@ export function BuscarProdutoPdv({
 
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const [buscaRealizada, setBuscaRealizada] = useState(false);
+  const [buscaRealizada, setBuscaRealizada] =
+    useState(false);
 
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
+  function focarCampoBusca() {
+    window.setTimeout(() => {
+      inputRef.current?.focus();
+      inputRef.current?.select();
+    }, 0);
+  }
 
   function limparBusca() {
     setTermo("");
@@ -47,10 +64,21 @@ export function BuscarProdutoPdv({
     setErro(null);
     setBuscaRealizada(false);
 
-    window.setTimeout(() => {
-      inputRef.current?.focus();
-    }, 50);
+    focarCampoBusca();
   }
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      focar: focarCampoBusca,
+      limpar: limparBusca,
+    }),
+    []
+  );
+
+  useEffect(() => {
+    focarCampoBusca();
+  }, []);
 
   function adicionarProduto(produto: ProdutoPdv) {
     if (produto.estoqueAtual <= 0) {
@@ -80,6 +108,7 @@ export function BuscarProdutoPdv({
       setProdutos([]);
       setErro("Informe o nome ou código do produto.");
       setBuscaRealizada(false);
+
       return;
     }
 
@@ -88,9 +117,10 @@ export function BuscarProdutoPdv({
     setBuscaRealizada(false);
 
     try {
-      const resultado = await produtoService.buscarParaPdv(
-        termoNormalizado
-      );
+      const resultado =
+        await produtoService.buscarParaPdv(
+          termoNormalizado
+        );
 
       setProdutos(resultado);
       setBuscaRealizada(true);
@@ -132,6 +162,7 @@ export function BuscarProdutoPdv({
       setProdutos([]);
       setErro(null);
       setBuscaRealizada(false);
+
       return;
     }
 
@@ -152,12 +183,19 @@ export function BuscarProdutoPdv({
         </div>
 
         <div>
-          <h2 className="text-base font-semibold text-[var(--text-strong)]">
-            Adicionar produto
-          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-base font-semibold text-[var(--text-strong)]">
+              Adicionar produto
+            </h2>
+
+            <kbd className="rounded border border-[var(--border-strong)] bg-[var(--surface-secondary)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-muted)]">
+              F6
+            </kbd>
+          </div>
 
           <p className="mt-1 text-sm text-[var(--text-muted)]">
-            Digite ou leia o código de barras, ou pesquise pelo nome.
+            Digite ou leia o código de barras, ou pesquise
+            pelo nome.
           </p>
         </div>
       </div>
@@ -178,7 +216,9 @@ export function BuscarProdutoPdv({
             name="buscaProdutoPdv"
             type="search"
             value={termo}
-            onChange={(event) => setTermo(event.target.value)}
+            onChange={(event) =>
+              setTermo(event.target.value)
+            }
             placeholder="Código de barras ou nome do produto"
             autoComplete="off"
             disabled={loading}
@@ -227,7 +267,8 @@ export function BuscarProdutoPdv({
             </p>
 
             <p className="mt-1 text-sm text-[var(--text-muted)]">
-              Verifique o código ou tente pesquisar por outro nome.
+              Verifique o código ou tente pesquisar por
+              outro nome.
             </p>
           </div>
         )}
@@ -242,13 +283,16 @@ export function BuscarProdutoPdv({
 
           <div className="max-h-72 divide-y divide-[var(--border)] overflow-y-auto">
             {produtos.map((produto) => {
-              const semEstoque = produto.estoqueAtual <= 0;
+              const semEstoque =
+                produto.estoqueAtual <= 0;
 
               return (
                 <button
                   key={produto.id}
                   type="button"
-                  onClick={() => adicionarProduto(produto)}
+                  onClick={() =>
+                    adicionarProduto(produto)
+                  }
                   disabled={semEstoque}
                   className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left transition hover:bg-[var(--surface-secondary)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
@@ -259,7 +303,9 @@ export function BuscarProdutoPdv({
 
                     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--text-muted)]">
                       <span>
-                        Código: {produto.codigoBarras ?? "Não informado"}
+                        Código:{" "}
+                        {produto.codigoBarras ??
+                          "Não informado"}
                       </span>
 
                       <span>
@@ -270,11 +316,15 @@ export function BuscarProdutoPdv({
 
                   <div className="shrink-0 text-right">
                     <strong className="block text-sm font-semibold text-[var(--text-strong)]">
-                      {formatadorMoeda.format(produto.precoVenda)}
+                      {formatadorMoeda.format(
+                        produto.precoVenda
+                      )}
                     </strong>
 
                     <span className="mt-1 block text-xs text-[var(--text-muted)]">
-                      {semEstoque ? "Sem estoque" : "Adicionar"}
+                      {semEstoque
+                        ? "Sem estoque"
+                        : "Adicionar"}
                     </span>
                   </div>
                 </button>
@@ -285,4 +335,4 @@ export function BuscarProdutoPdv({
       )}
     </section>
   );
-}
+});

@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useRef,
   useState,
 } from "react";
 
@@ -12,15 +13,24 @@ import { ResumoVendaCard } from "../components/pdv/ResumoVendaCard";
 
 import { SelecionarClienteModal } from "../feature/cliente/components/SelecionarClienteModal";
 import { useCaixaStore } from "../feature/caixa/store/caixa-store";
+import { AjudaAtalhosModal } from "../feature/pdv/components/AjudaAtalhosModal";
 import { AplicarDescontoModal } from "../feature/pdv/components/AplicarDescontoModal";
 import { PagamentoModal } from "../feature/pdv/components/PagamentoModal";
 import { VendaConcluidaModal } from "../feature/pdv/components/VendaConcluidaModal";
 import { usePdvStore } from "../feature/pdv/store/pdv-store";
-import { BuscarProdutoPdv } from "../feature/produto/components/BuscarProdutoPdv";
 
+import {
+  BuscarProdutoPdv,
+  type BuscarProdutoPdvRef,
+} from "../feature/produto/components/BuscarProdutoPdv";
+
+import { useKeyboardShortcuts } from "../hooks/useKeyboardShortcuts";
 import { vendaService } from "../services/vendaService";
 
 export function PdvPage() {
+  const buscaProdutoRef =
+    useRef<BuscarProdutoPdvRef>(null);
+
   const caixaAtual = useCaixaStore(
     (state) => state.caixaAtual
   );
@@ -98,6 +108,9 @@ export function PdvPage() {
   const [modalPagamentoAberto, setModalPagamentoAberto] =
     useState(false);
 
+  const [modalAjudaAberto, setModalAjudaAberto] =
+    useState(false);
+
   const [
     modalVendaConcluidaAberto,
     setModalVendaConcluidaAberto,
@@ -118,11 +131,73 @@ export function PdvPage() {
     setBaixandoComprovante,
   ] = useState(false);
 
+  const subtotal = obterSubtotal();
+  const total = obterTotal();
+
+  const possuiModalOperacionalAberto =
+    modalClienteAberto ||
+    modalDescontoAberto ||
+    modalPagamentoAberto ||
+    modalAjudaAberto ||
+    modalVendaConcluidaAberto;
+
   useEffect(() => {
     if (!caixaAtual) {
       void buscarCaixaAberto();
     }
   }, [caixaAtual, buscarCaixaAberto]);
+
+  useKeyboardShortcuts([
+    {
+      key: "F1",
+      permitirEmCampo: true,
+      action: () => {
+        if (!modalVendaConcluidaAberto) {
+          setModalAjudaAberto(true);
+        }
+      },
+    },
+    {
+      key: "F2",
+      action: () => {
+        if (!possuiModalOperacionalAberto) {
+          setModalClienteAberto(true);
+        }
+      },
+    },
+    {
+      key: "F3",
+      action: () => {
+        if (
+          itens.length > 0 &&
+          !possuiModalOperacionalAberto
+        ) {
+          setModalDescontoAberto(true);
+        }
+      },
+    },
+    {
+      key: "F4",
+      action: () => {
+        if (
+          itens.length > 0 &&
+          total > 0 &&
+          !possuiModalOperacionalAberto
+        ) {
+          setModalPagamentoAberto(true);
+        }
+      },
+    },
+    {
+      key: "F6",
+      permitirEmCampo: true,
+      action: () => {
+        if (!possuiModalOperacionalAberto) {
+          buscaProdutoRef.current?.focar();
+        }
+      },
+    },
+  ]);
 
   if (loadingCaixa && !caixaAtual) {
     return (
@@ -137,9 +212,6 @@ export function PdvPage() {
   if (!caixaAtual) {
     return <Navigate to="/" replace />;
   }
-
-  const subtotal = obterSubtotal();
-  const total = obterTotal();
 
   async function handleFinalizarVenda() {
     const totalPago = obterTotalPago();
@@ -162,6 +234,10 @@ export function PdvPage() {
     setModalVendaConcluidaAberto(false);
     setTotalPagoVendaConcluida(0);
     setTrocoVendaConcluida(0);
+
+    window.setTimeout(() => {
+      buscaProdutoRef.current?.focar();
+    }, 100);
   }
 
   async function handleVisualizarImprimirComprovante() {
@@ -177,7 +253,7 @@ export function PdvPage() {
 
     if (!janelaImpressao) {
       window.alert(
-        "O navegador bloqueou a janela do comprovante. Permita pop-ups para este site."
+        "O navegador bloqueou a janela do comprovante."
       );
 
       return;
@@ -194,10 +270,6 @@ export function PdvPage() {
             <title>Carregando comprovante...</title>
 
             <style>
-              * {
-                box-sizing: border-box;
-              }
-
               body {
                 margin: 0;
                 min-height: 100vh;
@@ -207,11 +279,6 @@ export function PdvPage() {
                 background: #ffffff;
                 color: #334155;
                 font-family: Arial, sans-serif;
-              }
-
-              p {
-                margin: 0;
-                font-size: 14px;
               }
             </style>
           </head>
@@ -229,12 +296,9 @@ export function PdvPage() {
           ultimaVenda.id
         );
 
-      const pdf = new Blob(
-        [arquivo],
-        {
-          type: "application/pdf",
-        }
-      );
+      const pdf = new Blob([arquivo], {
+        type: "application/pdf",
+      });
 
       const url = URL.createObjectURL(pdf);
 
@@ -246,7 +310,7 @@ export function PdvPage() {
             janelaImpressao.focus();
             janelaImpressao.print();
           } catch {
-            // O PDF continua aberto para impressão manual.
+            // O comprovante permanece aberto para impressão manual.
           }
 
           window.setTimeout(() => {
@@ -257,8 +321,6 @@ export function PdvPage() {
 
       janelaImpressao.onload = tentarImprimir;
 
-      // Alguns visualizadores internos de PDF não disparam onload
-      // de maneira consistente.
       window.setTimeout(tentarImprimir, 1500);
     } catch (error) {
       janelaImpressao.close();
@@ -269,7 +331,7 @@ export function PdvPage() {
       );
 
       window.alert(
-        "Não foi possível carregar o comprovante da venda."
+        "Não foi possível carregar o comprovante."
       );
     } finally {
       setBaixandoComprovante(false);
@@ -284,6 +346,7 @@ export function PdvPage() {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="space-y-4">
             <BuscarProdutoPdv
+              ref={buscaProdutoRef}
               onAdicionarProduto={adicionarProduto}
             />
 
@@ -317,33 +380,61 @@ export function PdvPage() {
                 setModalPagamentoAberto(true)
               }
             />
+
+            <button
+              type="button"
+              onClick={() => setModalAjudaAberto(true)}
+              className="inline-flex w-full items-center justify-between rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--text-muted)] transition hover:bg-[var(--surface-secondary)] hover:text-[var(--text-strong)]"
+            >
+              <span>Atalhos do PDV</span>
+
+              <kbd className="rounded border border-[var(--border-strong)] bg-[var(--surface-secondary)] px-2 py-1 font-mono text-xs font-semibold">
+                F1
+              </kbd>
+            </button>
           </aside>
         </div>
       </div>
 
       <SelecionarClienteModal
         aberto={modalClienteAberto}
-        onClose={() =>
-          setModalClienteAberto(false)
-        }
+        onClose={() => {
+          setModalClienteAberto(false);
+
+          window.setTimeout(() => {
+            buscaProdutoRef.current?.focar();
+          }, 100);
+        }}
         onSelecionar={(clienteSelecionado) => {
           definirCliente(clienteSelecionado);
           setModalClienteAberto(false);
+
+          window.setTimeout(() => {
+            buscaProdutoRef.current?.focar();
+          }, 100);
         }}
       />
 
       <AplicarDescontoModal
         aberto={modalDescontoAberto}
-        onClose={() =>
-          setModalDescontoAberto(false)
-        }
+        onClose={() => {
+          setModalDescontoAberto(false);
+
+          window.setTimeout(() => {
+            buscaProdutoRef.current?.focar();
+          }, 100);
+        }}
       />
 
       <PagamentoModal
         aberto={modalPagamentoAberto}
-        onClose={() =>
-          setModalPagamentoAberto(false)
-        }
+        onClose={() => {
+          setModalPagamentoAberto(false);
+
+          window.setTimeout(() => {
+            buscaProdutoRef.current?.focar();
+          }, 100);
+        }}
         onConfirmar={handleFinalizarVenda}
       />
 
@@ -357,6 +448,17 @@ export function PdvPage() {
         onVisualizarImprimir={
           handleVisualizarImprimirComprovante
         }
+      />
+
+      <AjudaAtalhosModal
+        aberto={modalAjudaAberto}
+        onClose={() => {
+          setModalAjudaAberto(false);
+
+          window.setTimeout(() => {
+            buscaProdutoRef.current?.focar();
+          }, 100);
+        }}
       />
 
       {loadingVenda && (
