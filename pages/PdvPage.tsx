@@ -5,6 +5,7 @@ import {
 } from "react";
 
 import { Navigate } from "react-router-dom";
+import { toast } from "sonner";
 
 import { ClienteVendaCard } from "../components/pdv/ClienteVendaCard";
 import { ItensVendaCard } from "../components/pdv/ItensVendaCard";
@@ -13,10 +14,12 @@ import { ResumoVendaCard } from "../components/pdv/ResumoVendaCard";
 
 import { SelecionarClienteModal } from "../feature/cliente/components/SelecionarClienteModal";
 import { useCaixaStore } from "../feature/caixa/store/caixa-store";
+
 import { AjudaAtalhosModal } from "../feature/pdv/components/AjudaAtalhosModal";
 import { AplicarDescontoModal } from "../feature/pdv/components/AplicarDescontoModal";
 import { PagamentoModal } from "../feature/pdv/components/PagamentoModal";
 import { VendaConcluidaModal } from "../feature/pdv/components/VendaConcluidaModal";
+
 import { usePdvStore } from "../feature/pdv/store/pdv-store";
 
 import {
@@ -25,7 +28,13 @@ import {
 } from "../feature/produto/components/BuscarProdutoPdv";
 
 import { useKeyboardShortcuts } from "../hooks/useKeyboardShortcuts";
+
 import { vendaService } from "../services/vendaService";
+
+type AcaoComprovante =
+  | "baixar"
+  | "imprimir"
+  | null;
 
 export function PdvPage() {
   const buscaProdutoRef =
@@ -99,17 +108,25 @@ export function PdvPage() {
     (state) => state.finalizarVenda
   );
 
-  const [modalClienteAberto, setModalClienteAberto] =
-    useState(false);
+  const [
+    modalClienteAberto,
+    setModalClienteAberto,
+  ] = useState(false);
 
-  const [modalDescontoAberto, setModalDescontoAberto] =
-    useState(false);
+  const [
+    modalDescontoAberto,
+    setModalDescontoAberto,
+  ] = useState(false);
 
-  const [modalPagamentoAberto, setModalPagamentoAberto] =
-    useState(false);
+  const [
+    modalPagamentoAberto,
+    setModalPagamentoAberto,
+  ] = useState(false);
 
-  const [modalAjudaAberto, setModalAjudaAberto] =
-    useState(false);
+  const [
+    modalAjudaAberto,
+    setModalAjudaAberto,
+  ] = useState(false);
 
   const [
     modalVendaConcluidaAberto,
@@ -127,9 +144,9 @@ export function PdvPage() {
   ] = useState(0);
 
   const [
-    baixandoComprovante,
-    setBaixandoComprovante,
-  ] = useState(false);
+    acaoComprovanteEmAndamento,
+    setAcaoComprovanteEmAndamento,
+  ] = useState<AcaoComprovante>(null);
 
   const subtotal = obterSubtotal();
   const total = obterTotal();
@@ -145,7 +162,10 @@ export function PdvPage() {
     if (!caixaAtual) {
       void buscarCaixaAberto();
     }
-  }, [caixaAtual, buscarCaixaAberto]);
+  }, [
+    caixaAtual,
+    buscarCaixaAberto,
+  ]);
 
   useKeyboardShortcuts([
     {
@@ -199,7 +219,10 @@ export function PdvPage() {
     },
   ]);
 
-  if (loadingCaixa && !caixaAtual) {
+  if (
+    loadingCaixa &&
+    !caixaAtual
+  ) {
     return (
       <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center">
         <p className="text-sm text-[var(--text-muted)]">
@@ -214,24 +237,57 @@ export function PdvPage() {
   }
 
   async function handleFinalizarVenda() {
-    const totalPago = obterTotalPago();
-    const troco = obterTroco();
+    const totalPago =
+      obterTotalPago();
 
-    await finalizarVenda();
+    const troco =
+      obterTroco();
 
-    setTotalPagoVendaConcluida(totalPago);
-    setTrocoVendaConcluida(troco);
+    try {
+      await finalizarVenda();
 
-    setModalPagamentoAberto(false);
-    setModalVendaConcluidaAberto(true);
+      setTotalPagoVendaConcluida(
+        totalPago
+      );
+
+      setTrocoVendaConcluida(
+        troco
+      );
+
+      setModalPagamentoAberto(
+        false
+      );
+
+      setModalVendaConcluidaAberto(
+        true
+      );
+
+      toast.success(
+        "Venda finalizada com sucesso."
+      );
+    } catch (error) {
+      console.error(
+        "Erro ao finalizar venda:",
+        error
+      );
+
+      toast.error(
+        "Não foi possível finalizar a venda."
+      );
+    }
   }
 
   function handleNovaVenda() {
-    if (baixandoComprovante) {
+    if (
+      acaoComprovanteEmAndamento !== null
+    ) {
       return;
     }
 
-    setModalVendaConcluidaAberto(false);
+    setModalVendaConcluidaAberto(
+      false
+    );
+
     setTotalPagoVendaConcluida(0);
     setTrocoVendaConcluida(0);
 
@@ -240,120 +296,131 @@ export function PdvPage() {
     }, 100);
   }
 
-  async function handleVisualizarImprimirComprovante() {
-    if (!ultimaVenda || baixandoComprovante) {
+  async function handleBaixarComprovante() {
+    if (
+      !ultimaVenda ||
+      acaoComprovanteEmAndamento !== null
+    ) {
       return;
     }
-
-    const janelaImpressao = window.open(
-      "",
-      "_blank",
-      "noopener,noreferrer"
-    );
-
-    if (!janelaImpressao) {
-      window.alert(
-        "O navegador bloqueou a janela do comprovante."
-      );
-
-      return;
-    }
-
-    setBaixandoComprovante(true);
 
     try {
-      janelaImpressao.document.write(`
-        <!DOCTYPE html>
-        <html lang="pt-BR">
-          <head>
-            <meta charset="UTF-8" />
-            <title>Carregando comprovante...</title>
-
-            <style>
-              body {
-                margin: 0;
-                min-height: 100vh;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                background: #ffffff;
-                color: #334155;
-                font-family: Arial, sans-serif;
-              }
-            </style>
-          </head>
-
-          <body>
-            <p>Carregando comprovante...</p>
-          </body>
-        </html>
-      `);
-
-      janelaImpressao.document.close();
+      setAcaoComprovanteEmAndamento(
+        "baixar"
+      );
 
       const arquivo =
         await vendaService.baixarComprovante(
           ultimaVenda.id
         );
 
-      const pdf = new Blob([arquivo], {
-        type: "application/pdf",
-      });
+      const pdf = new Blob(
+        [arquivo],
+        {
+          type: "application/pdf",
+        }
+      );
 
-      const url = URL.createObjectURL(pdf);
+      const url =
+        URL.createObjectURL(pdf);
 
-      janelaImpressao.location.href = url;
+      const link =
+        document.createElement("a");
 
-      const tentarImprimir = () => {
-        window.setTimeout(() => {
-          try {
-            janelaImpressao.focus();
-            janelaImpressao.print();
-          } catch {
-            // O comprovante permanece aberto para impressão manual.
-          }
+      link.href = url;
 
-          window.setTimeout(() => {
-            URL.revokeObjectURL(url);
-          }, 60_000);
-        }, 800);
-      };
+      link.download =
+        `venda-${ultimaVenda.numeroSequencial}.pdf`;
 
-      janelaImpressao.onload = tentarImprimir;
+      document.body.appendChild(
+        link
+      );
 
-      window.setTimeout(tentarImprimir, 1500);
+      link.click();
+
+      link.remove();
+
+      URL.revokeObjectURL(url);
+
+      toast.success(
+        "Comprovante baixado com sucesso."
+      );
     } catch (error) {
-      janelaImpressao.close();
-
       console.error(
-        "Erro ao carregar o comprovante:",
+        "Erro ao baixar comprovante:",
         error
       );
 
-      window.alert(
-        "Não foi possível carregar o comprovante."
+      toast.error(
+        "Não foi possível baixar o comprovante."
       );
     } finally {
-      setBaixandoComprovante(false);
+      setAcaoComprovanteEmAndamento(
+        null
+      );
     }
   }
+
+async function handleImprimirComprovante() {
+  if (
+    !ultimaVenda ||
+    acaoComprovanteEmAndamento !== null
+  ) {
+    return;
+  }
+
+  try {
+    setAcaoComprovanteEmAndamento(
+      "imprimir"
+    );
+
+    await vendaService.imprimir(
+      ultimaVenda.id
+    );
+
+    toast.success(
+      "Comprovante enviado para impressão."
+    );
+  } catch (error) {
+    console.error(
+      "Erro ao imprimir comprovante:",
+      error
+    );
+
+    toast.error(
+      "Não foi possível imprimir o comprovante."
+    );
+  } finally {
+    setAcaoComprovanteEmAndamento(
+      null
+    );
+  }
+}
 
   return (
     <>
       <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <PdvHeader caixaId={caixaAtual.id} />
+        <PdvHeader
+          caixaId={caixaAtual.id}
+        />
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="space-y-4">
             <BuscarProdutoPdv
               ref={buscaProdutoRef}
-              onAdicionarProduto={adicionarProduto}
+              onAdicionarProduto={
+                adicionarProduto
+              }
             />
 
             <ItensVendaCard
               itens={itens}
-              onAlterarQuantidade={alterarQuantidade}
-              onRemoverProduto={removerProduto}
+              onAlterarQuantidade={
+                alterarQuantidade
+              }
+              onRemoverProduto={
+                removerProduto
+              }
             />
           </div>
 
@@ -361,7 +428,9 @@ export function PdvPage() {
             <ClienteVendaCard
               cliente={cliente}
               onSelecionar={() =>
-                setModalClienteAberto(true)
+                setModalClienteAberto(
+                  true
+                )
               }
               onRemover={() =>
                 definirCliente(null)
@@ -372,21 +441,33 @@ export function PdvPage() {
               subtotal={subtotal}
               desconto={desconto}
               total={total}
-              possuiItens={itens.length > 0}
+              possuiItens={
+                itens.length > 0
+              }
               onAplicarDesconto={() =>
-                setModalDescontoAberto(true)
+                setModalDescontoAberto(
+                  true
+                )
               }
               onIrParaPagamento={() =>
-                setModalPagamentoAberto(true)
+                setModalPagamentoAberto(
+                  true
+                )
               }
             />
 
             <button
               type="button"
-              onClick={() => setModalAjudaAberto(true)}
+              onClick={() =>
+                setModalAjudaAberto(
+                  true
+                )
+              }
               className="inline-flex w-full items-center justify-between rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--text-muted)] transition hover:bg-[var(--surface-secondary)] hover:text-[var(--text-strong)]"
             >
-              <span>Atalhos do PDV</span>
+              <span>
+                Atalhos do PDV
+              </span>
 
               <kbd className="rounded border border-[var(--border-strong)] bg-[var(--surface-secondary)] px-2 py-1 font-mono text-xs font-semibold">
                 F1
@@ -399,15 +480,24 @@ export function PdvPage() {
       <SelecionarClienteModal
         aberto={modalClienteAberto}
         onClose={() => {
-          setModalClienteAberto(false);
+          setModalClienteAberto(
+            false
+          );
 
           window.setTimeout(() => {
             buscaProdutoRef.current?.focar();
           }, 100);
         }}
-        onSelecionar={(clienteSelecionado) => {
-          definirCliente(clienteSelecionado);
-          setModalClienteAberto(false);
+        onSelecionar={(
+          clienteSelecionado
+        ) => {
+          definirCliente(
+            clienteSelecionado
+          );
+
+          setModalClienteAberto(
+            false
+          );
 
           window.setTimeout(() => {
             buscaProdutoRef.current?.focar();
@@ -418,7 +508,9 @@ export function PdvPage() {
       <AplicarDescontoModal
         aberto={modalDescontoAberto}
         onClose={() => {
-          setModalDescontoAberto(false);
+          setModalDescontoAberto(
+            false
+          );
 
           window.setTimeout(() => {
             buscaProdutoRef.current?.focar();
@@ -429,31 +521,50 @@ export function PdvPage() {
       <PagamentoModal
         aberto={modalPagamentoAberto}
         onClose={() => {
-          setModalPagamentoAberto(false);
+          setModalPagamentoAberto(
+            false
+          );
 
           window.setTimeout(() => {
             buscaProdutoRef.current?.focar();
           }, 100);
         }}
-        onConfirmar={handleFinalizarVenda}
+        onConfirmar={
+          handleFinalizarVenda
+        }
       />
 
       <VendaConcluidaModal
-        aberto={modalVendaConcluidaAberto}
+        aberto={
+          modalVendaConcluidaAberto
+        }
         venda={ultimaVenda}
-        totalPago={totalPagoVendaConcluida}
-        troco={trocoVendaConcluida}
-        carregandoComprovante={baixandoComprovante}
-        onNovaVenda={handleNovaVenda}
-        onVisualizarImprimir={
-          handleVisualizarImprimirComprovante
+        totalPago={
+          totalPagoVendaConcluida
+        }
+        troco={
+          trocoVendaConcluida
+        }
+        acaoComprovanteEmAndamento={
+          acaoComprovanteEmAndamento
+        }
+        onNovaVenda={
+          handleNovaVenda
+        }
+        onBaixar={
+          handleBaixarComprovante
+        }
+        onImprimir={
+          handleImprimirComprovante
         }
       />
 
       <AjudaAtalhosModal
         aberto={modalAjudaAberto}
         onClose={() => {
-          setModalAjudaAberto(false);
+          setModalAjudaAberto(
+            false
+          );
 
           window.setTimeout(() => {
             buscaProdutoRef.current?.focar();

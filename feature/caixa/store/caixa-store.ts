@@ -7,38 +7,83 @@ import type {
   AbrirCaixaRequest,
   Caixa,
   FecharCaixaRequest,
+  MovimentacaoCaixa,
   MovimentarCaixaRequest,
 } from "../../../types";
 
 interface CaixaState {
   caixaAtual: Caixa | null;
+
+  movimentacoes: MovimentacaoCaixa[];
+  movimentacoesCaixaId: number | null;
+
   loading: boolean;
+  loadingMovimentacoes: boolean;
+  movimentando: boolean;
 
   buscarCaixaAberto: () => Promise<void>;
+  buscarMovimentacoes: () => Promise<void>;
   abrir: (request: AbrirCaixaRequest) => Promise<void>;
   fechar: (request: FecharCaixaRequest) => Promise<void>;
   movimentar: (request: MovimentarCaixaRequest) => Promise<void>;
-
   limpar: () => void;
 }
 
 export const useCaixaStore = create<CaixaState>((set, get) => ({
   caixaAtual: null,
+
+  movimentacoes: [],
+  movimentacoesCaixaId: null,
+
   loading: false,
+  loadingMovimentacoes: false,
+  movimentando: false,
 
   async buscarCaixaAberto() {
+    const { loading } = get();
+
+    if (loading) {
+      return;
+    }
+
     set({ loading: true });
 
     try {
       const caixa = await caixaService.buscarAberto();
 
-      set({
-        caixaAtual: caixa,
-      });
-    } catch (error) {
-      if (axios.isAxiosError(error) && error.response?.status === 404) {
+      if (!caixa) {
         set({
           caixaAtual: null,
+          movimentacoes: [],
+          movimentacoesCaixaId: null,
+        });
+
+        return;
+      }
+
+      set((state) => {
+        const mudouCaixa = state.caixaAtual?.id !== caixa.id;
+
+        return {
+          caixaAtual: caixa,
+
+          ...(mudouCaixa
+            ? {
+                movimentacoes: [],
+                movimentacoesCaixaId: null,
+              }
+            : {}),
+        };
+      });
+    } catch (error) {
+      if (
+        axios.isAxiosError(error) &&
+        error.response?.status === 404
+      ) {
+        set({
+          caixaAtual: null,
+          movimentacoes: [],
+          movimentacoesCaixaId: null,
         });
 
         return;
@@ -50,7 +95,62 @@ export const useCaixaStore = create<CaixaState>((set, get) => ({
     }
   },
 
+  async buscarMovimentacoes() {
+    const {
+      caixaAtual,
+      loadingMovimentacoes,
+      movimentacoesCaixaId,
+    } = get();
+
+    if (!caixaAtual) {
+      set({
+        movimentacoes: [],
+        movimentacoesCaixaId: null,
+      });
+
+      return;
+    }
+
+    if (loadingMovimentacoes) {
+      return;
+    }
+
+    if (movimentacoesCaixaId === caixaAtual.id) {
+      return;
+    }
+
+    const caixaId = caixaAtual.id;
+
+    set({ loadingMovimentacoes: true });
+
+    try {
+      const movimentacoes =
+        await caixaService.buscarMovimentacoes(caixaId);
+
+      if (get().caixaAtual?.id !== caixaId) {
+        return;
+      }
+
+      set({
+        movimentacoes: [...movimentacoes].sort(
+          (a, b) =>
+            new Date(b.dataHora).getTime() -
+            new Date(a.dataHora).getTime()
+        ),
+        movimentacoesCaixaId: caixaId,
+      });
+    } finally {
+      set({ loadingMovimentacoes: false });
+    }
+  },
+
   async abrir(request) {
+    const { loading } = get();
+
+    if (loading) {
+      return;
+    }
+
     set({ loading: true });
 
     try {
@@ -58,6 +158,8 @@ export const useCaixaStore = create<CaixaState>((set, get) => ({
 
       set({
         caixaAtual: caixa,
+        movimentacoes: [],
+        movimentacoesCaixaId: null,
       });
     } finally {
       set({ loading: false });
@@ -65,19 +167,31 @@ export const useCaixaStore = create<CaixaState>((set, get) => ({
   },
 
   async fechar(request) {
-    const caixaAtual = get().caixaAtual;
+    const { caixaAtual, loading } = get();
 
     if (!caixaAtual) {
       throw new Error("Não existe um caixa aberto.");
     }
 
+    if (loading) {
+      return;
+    }
+
+    const caixaId = caixaAtual.id;
+
     set({ loading: true });
 
     try {
-      await caixaService.fechar(caixaAtual.id, request);
+      await caixaService.fechar(caixaId, request);
+
+      if (get().caixaAtual?.id !== caixaId) {
+        return;
+      }
 
       set({
         caixaAtual: null,
+        movimentacoes: [],
+        movimentacoesCaixaId: null,
       });
     } finally {
       set({ loading: false });
@@ -85,25 +199,50 @@ export const useCaixaStore = create<CaixaState>((set, get) => ({
   },
 
   async movimentar(request) {
-    const caixaAtual = get().caixaAtual;
+    const { caixaAtual, movimentando } = get();
 
     if (!caixaAtual) {
       throw new Error("Não existe um caixa aberto.");
     }
 
-    set({ loading: true });
+    if (movimentando) {
+      return;
+    }
+
+    const caixaId = caixaAtual.id;
+
+    set({ movimentando: true });
 
     try {
-      await caixaService.movimentar(caixaAtual.id, request);
+      const movimentacao =
+        await caixaService.movimentar(caixaId, request);
+
+      if (get().caixaAtual?.id !== caixaId) {
+        return;
+      }
+
+      set((state) => ({
+        movimentacoes: [
+          movimentacao,
+          ...state.movimentacoes.filter(
+            (item) => item.id !== movimentacao.id
+          ),
+        ],
+        movimentacoesCaixaId: caixaId,
+      }));
     } finally {
-      set({ loading: false });
+      set({ movimentando: false });
     }
   },
 
   limpar() {
     set({
       caixaAtual: null,
+      movimentacoes: [],
+      movimentacoesCaixaId: null,
       loading: false,
+      loadingMovimentacoes: false,
+      movimentando: false,
     });
   },
 }));

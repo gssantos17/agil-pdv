@@ -7,30 +7,55 @@ import type {
   FecharCaixaRequest,
   MovimentacaoCaixa,
   MovimentarCaixaRequest,
+  ResumoFechamentoCaixa,
 } from "../types";
 
 export const caixaService = {
-  async abrir(request: AbrirCaixaRequest): Promise<Caixa> {
-    const { data } = await api.post<ApiResponse<Caixa>>(
-      "/Caixas/abrir",
-      request
-    );
+  async abrir(
+    request: AbrirCaixaRequest
+  ): Promise<Caixa> {
+    const { data } =
+      await api.post<
+        ApiResponse<Caixa>
+      >(
+        "/Caixas/abrir",
+        request
+      );
 
     return data.dados;
   },
 
-  async buscarPorId(id: number): Promise<Caixa> {
-    const { data } = await api.get<ApiResponse<Caixa>>(
-      `/Caixas/${id}`
-    );
+  async buscarPorId(
+    id: number
+  ): Promise<Caixa> {
+    const { data } =
+      await api.get<
+        ApiResponse<Caixa>
+      >(
+        `/Caixas/${id}`
+      );
 
     return data.dados;
   },
 
-  async buscarAberto(): Promise<Caixa> {
-    const { data } = await api.get<ApiResponse<Caixa>>(
-      "/Caixas/aberto"
-    );
+  async buscarAberto(): Promise<Caixa | null> {
+    const { data } =
+      await api.get<
+        ApiResponse<Caixa | null>
+      >(
+        "/Caixas/aberto"
+      );
+
+    return data.dados;
+  },
+
+  async buscarResumoFechamento(): Promise<ResumoFechamentoCaixa> {
+    const { data } =
+      await api.get<
+        ApiResponse<ResumoFechamentoCaixa>
+      >(
+        "/Caixas/fechamento"
+      );
 
     return data.dados;
   },
@@ -39,10 +64,13 @@ export const caixaService = {
     id: number,
     request: FecharCaixaRequest
   ): Promise<Caixa> {
-    const { data } = await api.post<ApiResponse<Caixa>>(
-      `/Caixas/${id}/fechar`,
-      request
-    );
+    const { data } =
+      await api.post<
+        ApiResponse<Caixa>
+      >(
+        `/Caixas/${id}/fechar`,
+        request
+      );
 
     return data.dados;
   },
@@ -51,10 +79,13 @@ export const caixaService = {
     id: number,
     request: MovimentarCaixaRequest
   ): Promise<MovimentacaoCaixa> {
-    const { data } = await api.post<ApiResponse<MovimentacaoCaixa>>(
-      `/Caixas/${id}/movimentacoes`,
-      request
-    );
+    const { data } =
+      await api.post<
+        ApiResponse<MovimentacaoCaixa>
+      >(
+        `/Caixas/${id}/movimentacoes`,
+        request
+      );
 
     return data.dados;
   },
@@ -62,9 +93,12 @@ export const caixaService = {
   async buscarMovimentacoes(
     id: number
   ): Promise<MovimentacaoCaixa[]> {
-    const { data } = await api.get<ApiResponse<MovimentacaoCaixa[]>>(
-      `/Caixas/${id}/movimentacoes`
-    );
+    const { data } =
+      await api.get<
+        ApiResponse<MovimentacaoCaixa[]>
+      >(
+        `/Caixas/${id}/movimentacoes`
+      );
 
     return data.dados;
   },

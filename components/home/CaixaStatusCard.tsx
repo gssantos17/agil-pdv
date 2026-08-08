@@ -1,5 +1,4 @@
 import {
-  AlertCircle,
   ArrowLeftRight,
   CircleDollarSign,
   Clock3,
@@ -15,15 +14,8 @@ import type { Caixa } from "../../types";
 interface CaixaStatusCardProps {
   caixaAtual: Caixa | null;
   loading: boolean;
-  erro: string | null;
   onAbrirCaixa: () => void;
-  onFecharCaixa: () => void;
 }
-
-const formatadorMoeda = new Intl.NumberFormat("pt-BR", {
-  style: "currency",
-  currency: "BRL",
-});
 
 const formatadorData = new Intl.DateTimeFormat("pt-BR", {
   dateStyle: "short",
@@ -33,18 +25,13 @@ const formatadorData = new Intl.DateTimeFormat("pt-BR", {
 export function CaixaStatusCard({
   caixaAtual,
   loading,
-  erro,
   onAbrirCaixa,
-  onFecharCaixa,
 }: CaixaStatusCardProps) {
   if (loading && !caixaAtual) {
     return (
-      <section
-        aria-live="polite"
-        className="mb-6 flex min-h-40 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-sm)]"
-      >
-        <div className="flex flex-col items-center gap-3 text-center">
-          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--surface-secondary)] text-[var(--text-muted)]">
+      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)]">
+        <div className="flex items-center gap-4 p-5">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-secondary)] text-[var(--text-muted)]">
             <LoaderCircle
               size={21}
               className="animate-spin"
@@ -65,42 +52,9 @@ export function CaixaStatusCard({
     );
   }
 
-  if (erro && !caixaAtual) {
-    return (
-      <section
-        role="alert"
-        className="mb-6 overflow-hidden rounded-xl border border-red-200 bg-[var(--surface)] shadow-[var(--shadow-sm)] dark:border-red-900/60"
-      >
-        <div className="h-1 bg-red-500" />
-
-        <div className="flex items-start gap-4 p-5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-[var(--danger)] dark:bg-red-950/30">
-            <AlertCircle size={22} />
-          </div>
-
-          <div>
-            <h2 className="text-base font-semibold text-[var(--text-strong)]">
-              Não foi possível consultar o caixa
-            </h2>
-
-            <p className="mt-1 text-sm leading-6 text-[var(--text-muted)]">
-              {erro}
-            </p>
-
-            <p className="mt-2 text-xs text-[var(--text-muted)]">
-              Atualize a página ou tente novamente em alguns instantes.
-            </p>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
   if (!caixaAtual) {
     return (
-      <section className="mb-6 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)]">
-        <div className="h-1 bg-slate-400 dark:bg-slate-600" />
-
+      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)]">
         <div className="flex flex-col justify-between gap-6 p-5 sm:flex-row sm:items-center">
           <div className="flex items-start gap-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-secondary)] text-[var(--text-strong)]">
@@ -143,9 +97,7 @@ export function CaixaStatusCard({
   }
 
   return (
-    <section className="mb-6 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)]">
-      <div className="h-1 bg-emerald-600 dark:bg-emerald-500" />
-
+    <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)]">
       <div className="p-5 sm:p-6">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-stretch lg:justify-between">
           <div className="flex min-w-0 flex-1 items-start gap-4">
@@ -169,7 +121,7 @@ export function CaixaStatusCard({
                 Operação disponível para vendas e movimentações.
               </p>
 
-              <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
+              <div className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
                 <div>
                   <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
                     Identificação
@@ -197,46 +149,22 @@ export function CaixaStatusCard({
             </div>
           </div>
 
-          <div className="flex flex-col justify-between gap-5 border-t border-[var(--border)] pt-5 sm:flex-row sm:items-end lg:min-w-[430px] lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-            <div>
-              <div className="flex items-center gap-2 text-[var(--text-muted)]">
-                <CircleDollarSign size={16} />
+          <div className="flex flex-wrap gap-2 border-t border-[var(--border)] pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+            <Link
+              to="/caixa?acao=movimentar"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface-secondary)]"
+            >
+              <ArrowLeftRight size={17} />
+              Movimentar
+            </Link>
 
-                <p className="text-xs font-medium uppercase tracking-wide">
-                  Saldo inicial
-                </p>
-              </div>
-
-              <strong className="mt-2 block text-3xl font-semibold tracking-tight text-[var(--text-strong)]">
-                {formatadorMoeda.format(
-                  caixaAtual.valorAbertura
-                )}
-              </strong>
-
-              <p className="mt-1 text-xs text-[var(--text-muted)]">
-                Valor informado na abertura.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <Link
-                to="/caixa?acao=movimentar"
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface-secondary)]"
-              >
-                <ArrowLeftRight size={17} />
-                Movimentar
-              </Link>
-
-              <button
-                type="button"
-                onClick={onFecharCaixa}
-                disabled={loading}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-200 dark:text-slate-900 dark:hover:bg-white"
-              >
-                <LockKeyhole size={17} />
-                Fechar caixa
-              </button>
-            </div>
+            <Link
+              to="/caixa/fechamento"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-slate-200 dark:text-slate-900 dark:hover:bg-white"
+            >
+              <LockKeyhole size={17} />
+              Fechar caixa
+            </Link>
           </div>
         </div>
       </div>

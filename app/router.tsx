@@ -9,10 +9,12 @@ import { useAuthStore } from "../feature/auth/store/auth-store";
 import { MainLayout } from "../layouts/MainLayout";
 
 import { CaixaPage } from "../pages/CaixaPage";
+import { FechamentoCaixaPage } from "../pages/FechamentoCaixaPage";
 import { HomePage } from "../pages/HomePage";
 import { LoginPage } from "../pages/LoginPage";
 import { PdvPage } from "../pages/PdvPage";
 import { PlaceholderPage } from "../pages/PlaceholderPage";
+import { VendasPage } from "../pages/VendasPage";
 
 export function AppRouter() {
   const autenticado = useAuthStore(
@@ -53,6 +55,11 @@ export function AppRouter() {
         />
 
         <Route
+          path="caixa/fechamento"
+          element={<FechamentoCaixaPage />}
+        />
+
+        <Route
           path="produtos"
           element={
             <PlaceholderPage
@@ -74,12 +81,7 @@ export function AppRouter() {
 
         <Route
           path="vendas"
-          element={
-            <PlaceholderPage
-              titulo="Vendas"
-              descricao="O histórico de vendas será implementado aqui."
-            />
-          }
+          element={<VendasPage />}
         />
 
         <Route

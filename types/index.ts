@@ -9,3 +9,4 @@ export * from "./usuario";
 export * from "./cliente";
 export * from "./categoria";
 export * from "./fornecedor";
+export * from "./fechamento-caixa";

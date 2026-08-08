@@ -14,11 +14,12 @@ import {
   useState,
 } from "react";
 
+import { toast } from "sonner";
+
 import { AtalhoCard } from "../components/home/AtalhoCard";
 import { CaixaStatusCard } from "../components/home/CaixaStatusCard";
 
 import { AbrirCaixaModal } from "../feature/caixa/components/AbrirCaixaModal";
-import { FecharCaixaModal } from "../feature/caixa/components/FecharCaixaModal";
 import { useCaixaStore } from "../feature/caixa/store/caixa-store";
 
 interface Atalho {
@@ -93,29 +94,23 @@ export function HomePage() {
     (state) => state.buscarCaixaAberto
   );
 
-  const [erroCaixa, setErroCaixa] = useState<string | null>(
-    null
-  );
-
-  const [modalAbrirCaixa, setModalAbrirCaixa] =
-    useState(false);
-
-  const [modalFecharCaixa, setModalFecharCaixa] =
-    useState(false);
+  const [
+    modalAbrirCaixa,
+    setModalAbrirCaixa,
+  ] = useState(false);
 
   useEffect(() => {
     async function carregarCaixa() {
       try {
-        setErroCaixa(null);
         await buscarCaixaAberto();
       } catch {
-        setErroCaixa(
+        toast.error(
           "Não foi possível consultar o caixa atual."
         );
       }
     }
 
-    carregarCaixa();
+    void carregarCaixa();
   }, [buscarCaixaAberto]);
 
   return (
@@ -138,9 +133,9 @@ export function HomePage() {
         <CaixaStatusCard
           caixaAtual={caixaAtual}
           loading={loading}
-          erro={erroCaixa}
-          onAbrirCaixa={() => setModalAbrirCaixa(true)}
-          onFecharCaixa={() => setModalFecharCaixa(true)}
+          onAbrirCaixa={() =>
+            setModalAbrirCaixa(true)
+          }
         />
 
         <section className="mb-8">
@@ -165,7 +160,8 @@ export function HomePage() {
                 icon={atalho.icon}
                 destaque={atalho.destaque}
                 desabilitado={
-                  Boolean(atalho.exigeCaixa) && !caixaAtual
+                  Boolean(atalho.exigeCaixa) &&
+                  !caixaAtual
                 }
                 motivoDesabilitado="Abra um caixa para iniciar uma venda."
               />
@@ -201,12 +197,9 @@ export function HomePage() {
 
       <AbrirCaixaModal
         aberto={modalAbrirCaixa}
-        onClose={() => setModalAbrirCaixa(false)}
-      />
-
-      <FecharCaixaModal
-        aberto={modalFecharCaixa}
-        onClose={() => setModalFecharCaixa(false)}
+        onClose={() =>
+          setModalAbrirCaixa(false)
+        }
       />
     </>
   );

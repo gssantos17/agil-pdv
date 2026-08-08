@@ -196,6 +196,49 @@ export function PagamentoModal({
   const pagamentoCompleto =
     totalVenda > 0 && totalPago >= totalVenda;
 
+  const pagamentoSelecionado = pagamentos.find(
+    (pagamento) =>
+      pagamento.formaPagamento === formaPagamento
+  );
+
+  const totalPagoSemPagamentoSelecionado =
+    totalPago - (pagamentoSelecionado?.valor ?? 0);
+
+  const valorRestanteSemPagamentoSelecionado =
+    Math.max(
+      totalVenda - totalPagoSemPagamentoSelecionado,
+      0
+    );
+
+  const valorPagamentoNumero =
+    converterMoedaParaNumero(valorPagamento);
+
+  const valorPagamentoValido =
+    Number.isFinite(valorPagamentoNumero) &&
+    valorPagamentoNumero > 0;
+
+  const crediarioValido =
+    formaPagamento !== FormaPagamento.Crediario ||
+    Boolean(cliente);
+
+  const valorNaoUltrapassaRestante =
+    formaPagamento === FormaPagamento.Dinheiro ||
+    valorPagamentoNumero <=
+      valorRestanteSemPagamentoSelecionado;
+
+  const pagamentoAtualCompletaVenda =
+    totalVenda > 0 &&
+    valorPagamentoValido &&
+    crediarioValido &&
+    valorNaoUltrapassaRestante &&
+    totalPagoSemPagamentoSelecionado +
+      valorPagamentoNumero >=
+      totalVenda;
+
+  const podeFinalizar =
+    pagamentoCompleto ||
+    pagamentoAtualCompletaVenda;
+
   const formasJaUtilizadas = useMemo(
     () =>
       new Set(
@@ -272,13 +315,15 @@ export function PagamentoModal({
     setValorPagamento(
       formatarValorParaInput(valorRestante)
     );
+
+    window.setTimeout(() => {
+      valorInputRef.current?.focus();
+    }, 50);
   }
 
-  function handleAdicionarPagamento(
-    event: FormEvent<HTMLFormElement>
-  ) {
-    event.preventDefault();
-
+  function obterPagamentoAtual():
+    | CriarPagamentoRequest
+    | null {
     const valor =
       converterMoedaParaNumero(valorPagamento);
 
@@ -286,7 +331,8 @@ export function PagamentoModal({
       setErro(
         "Informe um valor de pagamento maior que zero."
       );
-      return;
+
+      return null;
     }
 
     if (
@@ -296,7 +342,8 @@ export function PagamentoModal({
       setErro(
         "Selecione um cliente para utilizar o crediário."
       );
-      return;
+
+      return null;
     }
 
     const pagamentoAtual = pagamentos.find(
@@ -307,10 +354,11 @@ export function PagamentoModal({
     const totalPagoSemPagamentoAtual =
       totalPago - (pagamentoAtual?.valor ?? 0);
 
-    const valorRestanteSemPagamentoAtual = Math.max(
-      totalVenda - totalPagoSemPagamentoAtual,
-      0
-    );
+    const valorRestanteSemPagamentoAtual =
+      Math.max(
+        totalVenda - totalPagoSemPagamentoAtual,
+        0
+      );
 
     if (
       formaPagamento !== FormaPagamento.Dinheiro &&
@@ -319,19 +367,52 @@ export function PagamentoModal({
       setErro(
         "Somente pagamentos em dinheiro podem gerar troco."
       );
-      return;
+
+      return null;
     }
 
-    const pagamento: CriarPagamentoRequest = {
+    return {
       formaPagamento,
       valor,
     };
+  }
+
+  function handleAdicionarPagamento(
+    event: FormEvent<HTMLFormElement>
+  ) {
+    event.preventDefault();
+
+    const pagamento = obterPagamentoAtual();
+
+    if (!pagamento) {
+      return;
+    }
+
+    const pagamentoExistente = pagamentos.find(
+      (item) =>
+        item.formaPagamento ===
+        pagamento.formaPagamento
+    );
+
+    const totalPagoSemPagamentoAtual =
+      totalPago - (pagamentoExistente?.valor ?? 0);
+
+    const novoTotalPago =
+      totalPagoSemPagamentoAtual + pagamento.valor;
+
+    const novoValorRestante = Math.max(
+      totalVenda - novoTotalPago,
+      0
+    );
 
     try {
       adicionarPagamento(pagamento);
 
       setErro(null);
-      setValorPagamento("");
+
+      setValorPagamento(
+        formatarValorParaInput(novoValorRestante)
+      );
     } catch (error) {
       setErro(
         error instanceof Error
@@ -346,14 +427,78 @@ export function PagamentoModal({
   ) {
     removerPagamento(formaPagamentoRemover);
     setErro(null);
+
+    const pagamentoRemovido = pagamentos.find(
+      (pagamento) =>
+        pagamento.formaPagamento ===
+        formaPagamentoRemover
+    );
+
+    const totalAposRemocao =
+      totalPago - (pagamentoRemovido?.valor ?? 0);
+
+    const restanteAposRemocao = Math.max(
+      totalVenda - totalAposRemocao,
+      0
+    );
+
+    if (formaPagamento === formaPagamentoRemover) {
+      setValorPagamento(
+        formatarValorParaInput(restanteAposRemocao)
+      );
+    }
   }
 
   async function handleConfirmar() {
-    if (!pagamentoCompleto) {
-      setErro(
-        "O valor pago ainda é menor que o total da venda."
-      );
+    if (confirmando) {
       return;
+    }
+
+    /*
+     * Se os pagamentos já adicionados ainda não
+     * completaram a venda, utiliza automaticamente
+     * o pagamento atualmente preenchido no formulário.
+     */
+    if (!pagamentoCompleto) {
+      const pagamento = obterPagamentoAtual();
+
+      if (!pagamento) {
+        return;
+      }
+
+      const pagamentoExistente = pagamentos.find(
+        (item) =>
+          item.formaPagamento ===
+          pagamento.formaPagamento
+      );
+
+      const totalPagoSemPagamentoAtual =
+        totalPago -
+        (pagamentoExistente?.valor ?? 0);
+
+      const totalComPagamentoAtual =
+        totalPagoSemPagamentoAtual +
+        pagamento.valor;
+
+      if (totalComPagamentoAtual < totalVenda) {
+        setErro(
+          "O valor pago ainda é menor que o total da venda."
+        );
+
+        return;
+      }
+
+      try {
+        adicionarPagamento(pagamento);
+      } catch (error) {
+        setErro(
+          error instanceof Error
+            ? error.message
+            : "Não foi possível adicionar o pagamento."
+        );
+
+        return;
+      }
     }
 
     setErro(null);
@@ -365,7 +510,7 @@ export function PagamentoModal({
       setErro(
         error instanceof Error
           ? error.message
-          : "Não foi possível confirmar os pagamentos."
+          : "Não foi possível finalizar a venda."
       );
     } finally {
       setConfirmando(false);
@@ -396,7 +541,8 @@ export function PagamentoModal({
             type="button"
             onClick={handleConfirmar}
             disabled={
-              confirmando || !pagamentoCompleto
+              confirmando ||
+              !podeFinalizar
             }
             className="inline-flex min-w-44 items-center justify-center gap-2 rounded-lg bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-200 dark:text-slate-900 dark:hover:bg-white"
           >
@@ -408,8 +554,8 @@ export function PagamentoModal({
             )}
 
             {confirmando
-              ? "Confirmando..."
-              : "Confirmar pagamentos"}
+              ? "Finalizando..."
+              : "Finalizar venda"}
           </button>
         </>
       }
@@ -509,7 +655,13 @@ export function PagamentoModal({
               id="valorPagamento"
               name="valorPagamento"
               value={valorPagamento}
-              onChange={setValorPagamento}
+              onChange={(valor) => {
+                setValorPagamento(valor);
+
+                if (erro) {
+                  setErro(null);
+                }
+              }}
               placeholder="0,00"
               autoComplete="off"
               disabled={confirmando}

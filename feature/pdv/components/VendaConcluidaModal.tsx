@@ -1,12 +1,12 @@
 import {
   Banknote,
-  CheckCircle2,
-  LoaderCircle,
-  Printer,
+  CalendarClock,
+  ReceiptText,
   ShoppingCart,
 } from "lucide-react";
 
 import { ModalBase } from "../../../components/ModalBase";
+import { AcoesVendaFooter } from "../../venda//components/AcoesVendaFooter";
 
 import type { Venda } from "../../../types";
 
@@ -15,9 +15,15 @@ interface VendaConcluidaModalProps {
   venda: Venda | null;
   totalPago: number;
   troco: number;
-  carregandoComprovante?: boolean;
+
+  acaoComprovanteEmAndamento?:
+    | "baixar"
+    | "imprimir"
+    | null;
+
   onNovaVenda: () => void;
-  onVisualizarImprimir?: () => void;
+  onBaixar: () => void | Promise<void>;
+  onImprimir: () => void | Promise<void>;
 }
 
 const formatadorMoeda = new Intl.NumberFormat("pt-BR", {
@@ -35,177 +41,211 @@ export function VendaConcluidaModal({
   venda,
   totalPago,
   troco,
-  carregandoComprovante = false,
+  acaoComprovanteEmAndamento = null,
   onNovaVenda,
-  onVisualizarImprimir,
+  onBaixar,
+  onImprimir,
 }: VendaConcluidaModalProps) {
   if (!venda) {
     return null;
   }
 
+  const quantidadeItens = venda.itens.reduce(
+    (total, item) =>
+      total + item.quantidade,
+    0
+  );
+
+  const possuiDesconto =
+    venda.desconto > 0;
+
+  const possuiTroco =
+    troco > 0;
+
+  const processando =
+    acaoComprovanteEmAndamento !== null;
+
   return (
     <ModalBase
       aberto={aberto}
       onClose={onNovaVenda}
-      bloqueado={carregandoComprovante}
+      bloqueado={processando}
       largura="md"
-      titulo="Venda concluída"
-      descricao={`Venda #${venda.numeroSequencial} registrada com sucesso.`}
-      icon={CheckCircle2}
+      titulo={`Venda #${venda.numeroSequencial}`}
+      descricao="Resumo da operação realizada."
+      icon={ReceiptText}
       footer={
-        <>
-          {onVisualizarImprimir && (
-            <button
-              type="button"
-              onClick={onVisualizarImprimir}
-              disabled={carregandoComprovante}
-              className="inline-flex min-w-48 items-center justify-center gap-2 rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface-secondary)] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {carregandoComprovante ? (
-                <LoaderCircle
-                  size={17}
-                  className="animate-spin"
-                />
-              ) : (
-                <Printer size={17} />
-              )}
-
-              {carregandoComprovante
-                ? "Carregando..."
-                : "Visualizar e imprimir"}
-            </button>
-          )}
+        <div className="flex w-full items-center justify-between gap-3">
+          <AcoesVendaFooter
+            onBaixar={onBaixar}
+            onImprimir={onImprimir}
+            acaoEmAndamento={
+              acaoComprovanteEmAndamento
+            }
+          />
 
           <button
             type="button"
             onClick={onNovaVenda}
-            disabled={carregandoComprovante}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-200 dark:text-slate-900 dark:hover:bg-white"
+            disabled={processando}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-200 dark:text-slate-900 dark:hover:bg-white"
           >
             <ShoppingCart size={17} />
             Nova venda
           </button>
-        </>
+        </div>
       }
     >
       <div className="space-y-5">
-        <div className="flex flex-col items-center rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-6 text-center dark:border-emerald-900/60 dark:bg-emerald-950/30">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">
-            <CheckCircle2 size={30} />
-          </div>
-
-          <p className="mt-4 text-sm font-medium text-emerald-700 dark:text-emerald-300">
-            Venda registrada com sucesso
-          </p>
-
-          <strong className="mt-1 text-2xl font-semibold text-[var(--text-strong)]">
-            Venda #{venda.numeroSequencial}
-          </strong>
-
-          <span className="mt-2 text-xs text-[var(--text-muted)]">
-            {formatadorData.format(
-              new Date(venda.dataHora)
-            )}
-          </span>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
-              Total da venda
-            </p>
-
-            <strong className="mt-1 block text-xl font-semibold text-[var(--text-strong)]">
-              {formatadorMoeda.format(venda.total)}
-            </strong>
-          </div>
-
-          <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
-              Total pago
-            </p>
-
-            <strong className="mt-1 block text-xl font-semibold text-[var(--text-strong)]">
-              {formatadorMoeda.format(totalPago)}
-            </strong>
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between rounded-lg border border-[var(--border)] px-4 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--surface-secondary)] text-[var(--text-strong)]">
-              <Banknote size={19} />
-            </div>
-
+        <section className="rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] p-5">
+          <div className="flex items-start justify-between gap-5">
             <div>
               <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
-                Troco
+                Total da venda
               </p>
 
-              <p className="mt-1 text-sm text-[var(--text-muted)]">
-                Valor a devolver ao cliente.
-              </p>
+              <strong className="mt-2 block text-3xl font-semibold tracking-tight text-[var(--text-strong)]">
+                {formatadorMoeda.format(
+                  venda.total
+                )}
+              </strong>
+            </div>
+
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-strong)]">
+              <ReceiptText size={20} />
             </div>
           </div>
 
-          <strong
+          <div className="mt-5 border-t border-[var(--border)] pt-4">
+            <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+              <CalendarClock size={15} />
+
+              <span>
+                {formatadorData.format(
+                  new Date(venda.dataHora)
+                )}
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section className="grid gap-3 sm:grid-cols-2">
+          <div className="rounded-lg border border-[var(--border)] p-4">
+            <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
+              Valor pago
+            </p>
+
+            <strong className="mt-1 block text-lg font-semibold text-[var(--text-strong)]">
+              {formatadorMoeda.format(
+                totalPago
+              )}
+            </strong>
+          </div>
+
+          <div
             className={[
-              "text-xl font-semibold",
-              troco > 0
-                ? "text-emerald-600 dark:text-emerald-400"
-                : "text-[var(--text-strong)]",
+              "rounded-lg border p-4",
+              possuiTroco
+                ? "border-emerald-200 bg-emerald-50 dark:border-emerald-900/60 dark:bg-emerald-950/30"
+                : "border-[var(--border)]",
             ].join(" ")}
           >
-            {formatadorMoeda.format(troco)}
-          </strong>
-        </div>
+            <p
+              className={[
+                "text-xs font-medium uppercase tracking-wide",
+                possuiTroco
+                  ? "text-emerald-700 dark:text-emerald-300"
+                  : "text-[var(--text-muted)]",
+              ].join(" ")}
+            >
+              Troco
+            </p>
 
-        <div className="rounded-lg border border-[var(--border)] p-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
-            Resumo
-          </p>
+            <strong
+              className={[
+                "mt-1 block text-lg font-semibold",
+                possuiTroco
+                  ? "text-emerald-700 dark:text-emerald-300"
+                  : "text-[var(--text-strong)]",
+              ].join(" ")}
+            >
+              {formatadorMoeda.format(troco)}
+            </strong>
+          </div>
+        </section>
 
-          <dl className="mt-3 space-y-2 text-sm">
-            <div className="flex items-center justify-between gap-4">
-              <dt className="text-[var(--text-muted)]">
-                Itens
+        {possuiTroco && (
+          <section className="flex items-center justify-between gap-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3.5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">
+                <Banknote size={18} />
+              </div>
+
+              <div>
+                <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-200">
+                  Troco ao cliente
+                </p>
+
+                <p className="mt-0.5 text-xs text-emerald-700/80 dark:text-emerald-300/80">
+                  Valor que deve ser devolvido
+                </p>
+              </div>
+            </div>
+
+            <strong className="shrink-0 text-lg font-semibold text-emerald-700 dark:text-emerald-300">
+              {formatadorMoeda.format(
+                troco
+              )}
+            </strong>
+          </section>
+        )}
+
+        <section className="overflow-hidden rounded-lg border border-[var(--border)]">
+          <header className="border-b border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+              Detalhes da venda
+            </p>
+          </header>
+
+          <dl className="divide-y divide-[var(--border)] px-4">
+            <div className="flex items-center justify-between gap-4 py-3">
+              <dt className="text-sm text-[var(--text-muted)]">
+                Quantidade de itens
               </dt>
 
-              <dd className="font-semibold text-[var(--text-strong)]">
-                {venda.itens.reduce(
-                  (total, item) =>
-                    total + item.quantidade,
-                  0
-                )}
+              <dd className="text-sm font-semibold text-[var(--text-strong)]">
+                {quantidadeItens}
               </dd>
             </div>
 
-            <div className="flex items-center justify-between gap-4">
-              <dt className="text-[var(--text-muted)]">
+            <div className="flex items-center justify-between gap-4 py-3">
+              <dt className="text-sm text-[var(--text-muted)]">
                 Subtotal
               </dt>
 
-              <dd className="font-semibold text-[var(--text-strong)]">
+              <dd className="text-sm font-semibold text-[var(--text-strong)]">
                 {formatadorMoeda.format(
                   venda.subtotal
                 )}
               </dd>
             </div>
 
-            <div className="flex items-center justify-between gap-4">
-              <dt className="text-[var(--text-muted)]">
+            <div className="flex items-center justify-between gap-4 py-3">
+              <dt className="text-sm text-[var(--text-muted)]">
                 Desconto
               </dt>
 
               <dd
                 className={[
-                  "font-semibold",
-                  venda.desconto > 0
+                  "text-sm font-semibold",
+                  possuiDesconto
                     ? "text-emerald-600 dark:text-emerald-400"
-                    : "text-[var(--text-strong)]",
+                    : "text-[var(--text-muted)]",
                 ].join(" ")}
               >
-                {venda.desconto > 0 ? "- " : ""}
+                {possuiDesconto
+                  ? "- "
+                  : ""}
 
                 {formatadorMoeda.format(
                   venda.desconto
@@ -213,17 +253,19 @@ export function VendaConcluidaModal({
               </dd>
             </div>
 
-            <div className="flex items-center justify-between gap-4 border-t border-[var(--border)] pt-2">
+            <div className="flex items-center justify-between gap-4 py-3">
               <dt className="font-semibold text-[var(--text-strong)]">
                 Total
               </dt>
 
-              <dd className="font-semibold text-[var(--text-strong)]">
-                {formatadorMoeda.format(venda.total)}
+              <dd className="text-base font-semibold text-[var(--text-strong)]">
+                {formatadorMoeda.format(
+                  venda.total
+                )}
               </dd>
             </div>
           </dl>
-        </div>
+        </section>
       </div>
     </ModalBase>
   );

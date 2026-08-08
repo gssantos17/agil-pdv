@@ -76,45 +76,56 @@ export function AjudaAtalhosModal({
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg bg-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-white"
+          className="rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface-secondary)]"
         >
           Fechar
         </button>
       }
     >
-      <div className="space-y-3">
-        {atalhos.map((atalho) => {
-          const Icon = atalho.icon;
+      <div className="space-y-4">
+        <div className="overflow-hidden rounded-lg border border-[var(--border)]">
+          <div className="divide-y divide-[var(--border)]">
+            {atalhos.map((atalho) => {
+              const Icon = atalho.icon;
 
-          return (
-            <div
-              key={atalho.tecla}
-              className="flex items-center gap-4 rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] p-4"
-            >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-strong)]">
-                <Icon size={19} />
-              </div>
+              return (
+                <div
+                  key={atalho.tecla}
+                  className="flex items-center gap-4 px-4 py-4 transition hover:bg-[var(--surface-secondary)]"
+                >
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-secondary)] text-[var(--text-strong)]">
+                    <Icon size={19} />
+                  </div>
 
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-[var(--text-strong)]">
-                  {atalho.titulo}
-                </p>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-[var(--text-strong)]">
+                      {atalho.titulo}
+                    </p>
 
-                <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">
-                  {atalho.descricao}
-                </p>
-              </div>
+                    <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">
+                      {atalho.descricao}
+                    </p>
+                  </div>
 
-              <kbd className="min-w-14 rounded-md border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-center font-mono text-xs font-semibold text-[var(--text-strong)] shadow-[var(--shadow-sm)]">
-                {atalho.tecla}
-              </kbd>
-            </div>
-          );
-        })}
+                  <kbd className="min-w-14 shrink-0 rounded-md border border-[var(--border-strong)] bg-[var(--surface-secondary)] px-3 py-1.5 text-center font-mono text-xs font-semibold text-[var(--text-strong)] shadow-[var(--shadow-sm)]">
+                    {atalho.tecla}
+                  </kbd>
+                </div>
+              );
+            })}
+          </div>
+        </div>
 
-        <div className="rounded-lg border border-dashed border-[var(--border)] px-4 py-3 text-xs leading-5 text-[var(--text-muted)]">
-          Os atalhos de desconto e pagamento só funcionam quando a
-          venda possui itens.
+        <div className="flex items-start gap-3 rounded-lg border border-dashed border-[var(--border)] px-4 py-3">
+          <CircleHelp
+            size={17}
+            className="mt-0.5 shrink-0 text-[var(--text-muted)]"
+          />
+
+          <p className="text-xs leading-5 text-[var(--text-muted)]">
+            Os atalhos de desconto e pagamento só ficam disponíveis
+            quando a venda possui itens.
+          </p>
         </div>
       </div>
     </ModalBase>

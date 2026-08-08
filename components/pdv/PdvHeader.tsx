@@ -6,7 +6,7 @@ export function PdvHeader({
   caixaId,
 }: PdvHeaderProps) {
   return (
-    <header className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <header className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
       <div>
         <p className="text-sm font-medium text-[var(--text-muted)]">
           Operação
@@ -17,7 +17,7 @@ export function PdvHeader({
         </h1>
 
         <p className="mt-2 text-sm text-[var(--text-muted)]">
-          Caixa #{caixaId} aberto e disponível.
+          Caixa #{caixaId}
         </p>
       </div>
 

@@ -10,7 +10,13 @@ import {
   useState,
 } from "react";
 
-import { CurrencyInput, converterMoedaParaNumero } from "../../../components/CurrencyInput";
+import { toast } from "sonner";
+
+import {
+  CurrencyInput,
+  converterMoedaParaNumero,
+} from "../../../components/CurrencyInput";
+
 import { ModalBase } from "../../../components/ModalBase";
 
 import { useCaixaStore } from "../store/caixa-store";
@@ -66,7 +72,7 @@ export function AbrirCaixaModal({
   }
 
   async function handleSubmit(
-    event: FormEvent<HTMLFormElement>
+    event: FormEvent
   ) {
     event.preventDefault();
 
@@ -77,6 +83,7 @@ export function AbrirCaixaModal({
       setErro(
         "Informe um valor de abertura válido."
       );
+
       return;
     }
 
@@ -89,8 +96,10 @@ export function AbrirCaixaModal({
 
       setValorAbertura("");
       onClose();
+
+      toast.success("Caixa aberto com sucesso.");
     } catch {
-      setErro(
+      toast.error(
         "Não foi possível abrir o caixa."
       );
     }
@@ -111,7 +120,7 @@ export function AbrirCaixaModal({
             type="button"
             onClick={handleClose}
             disabled={loading}
-            className="rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold text-[var(--text)] transition hover:bg-[var(--surface-secondary)] disabled:opacity-60"
+            className="rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold text-[var(--text)] transition hover:bg-[var(--surface-secondary)] hover:text-[var(--text-strong)] disabled:opacity-60"
           >
             Cancelar
           </button>
