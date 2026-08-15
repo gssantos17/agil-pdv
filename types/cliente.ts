@@ -32,14 +32,44 @@ export interface AtualizarClienteRequest {
   apelido?: string | null;
   telefone?: string | null;
   cpfCnpj?: string | null;
-  limiteCredito: number;
 }
 
 export interface MovimentarSaldoClienteRequest {
   valor: number;
   tipo: TipoMovimentacaoSaldo;
+  observacao?: string | null;
+}
+
+export interface MovimentacaoSaldoCliente {
+  id: number;
+  clienteId: number;
+  usuarioId: number;
+  tipo: TipoMovimentacaoSaldo;
+  valor: number;
+  observacao?: string | null;
+  saldoAnterior: number;
+  saldoPosterior: number;
+  dataHora: string;
 }
 
 export interface AtualizarLimiteCreditoRequest {
   novoLimite: number;
+}
+
+export interface ListarClientesParams {
+  nome?: string;
+  pagina?: number;
+  limite?: number;
+  ordenarPor?: string;
+  ascendente?: boolean;
+}
+
+export interface ClientesPaginados {
+  dados: Cliente[];
+  paginaAtual: number;
+  totalPaginas: number;
+  tamanhoPagina: number;
+  totalRegistros: number;
+  temPaginaAnterior: boolean;
+  temProximaPagina: boolean;
 }

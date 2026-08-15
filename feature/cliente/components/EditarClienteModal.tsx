@@ -10,10 +10,6 @@ import {
   useState,
 } from "react";
 
-import {
-  CurrencyInput,
-  converterMoedaParaNumero,
-} from "../../../components/CurrencyInput";
 import { ModalBase } from "../../../components/ModalBase";
 import { clienteService } from "../../../services/clienteService";
 
@@ -67,7 +63,7 @@ export function EditarClienteModal({
   const [apelido, setApelido] = useState("");
   const [telefone, setTelefone] = useState("");
   const [cpfCnpj, setCpfCnpj] = useState("");
-  const [limiteCredito, setLimiteCredito] = useState("");
+  
 
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -81,12 +77,6 @@ export function EditarClienteModal({
     setApelido(cliente.apelido ?? "");
     setTelefone(cliente.telefone ?? "");
     setCpfCnpj(cliente.cpfCnpj ? formatarCpfCnpj(cliente.cpfCnpj) : "");
-    setLimiteCredito(
-      new Intl.NumberFormat("pt-BR", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      }).format(cliente.limiteCredito)
-    );
     setErro(null);
 
     const timeout = window.setTimeout(() => {
@@ -119,9 +109,6 @@ export function EditarClienteModal({
     const nomeNormalizado = nome.trim();
     const apelidoNormalizado = apelido.trim();
     const cpfCnpjNormalizado = limparCpfCnpj(cpfCnpj);
-    const limiteCreditoNumerico =
-      converterMoedaParaNumero(limiteCredito);
-
     if (!nomeNormalizado) {
       setErro("Informe o nome do cliente.");
       nomeInputRef.current?.focus();
@@ -137,13 +124,7 @@ export function EditarClienteModal({
       return;
     }
 
-    if (
-      !Number.isFinite(limiteCreditoNumerico) ||
-      limiteCreditoNumerico < 0
-    ) {
-      setErro("Informe um limite de crédito válido.");
-      return;
-    }
+    
 
     setErro(null);
     setLoading(true);
@@ -154,7 +135,6 @@ export function EditarClienteModal({
         apelido: apelidoNormalizado || null,
         telefone: telefone.trim() || null,
         cpfCnpj: cpfCnpjNormalizado || null,
-        limiteCredito: limiteCreditoNumerico,
       });
 
       onClienteAtualizado({
@@ -163,7 +143,6 @@ export function EditarClienteModal({
         apelido: apelidoNormalizado || null,
         telefone: telefone.trim() || null,
         cpfCnpj: cpfCnpjNormalizado || null,
-        limiteCredito: limiteCreditoNumerico,
       });
 
       onClose();
@@ -190,7 +169,7 @@ export function EditarClienteModal({
       bloqueado={loading}
       largura="lg"
       titulo="Editar cliente"
-      descricao="Atualize os dados cadastrais e o limite de crédito do cliente."
+      descricao="Atualize os dados cadastrais do cliente."
       icon={UserRound}
       footer={
         <>
@@ -325,22 +304,7 @@ export function EditarClienteModal({
             />
           </div>
 
-          <div className="md:col-span-2">
-            <label
-              htmlFor="limiteCreditoClienteEditar"
-              className="mb-2 block text-sm font-semibold text-[var(--text-strong)]"
-            >
-              Limite de crédito
-            </label>
-
-            <CurrencyInput
-              id="limiteCreditoClienteEditar"
-              value={limiteCredito}
-              onChange={setLimiteCredito}
-              placeholder="0,00"
-              disabled={loading}
-            />
-          </div>
+          
         </div>
       </form>
     </ModalBase>

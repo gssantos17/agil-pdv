@@ -20,6 +20,7 @@ import { EditarClienteModal } from "../feature/cliente/components/EditarClienteM
 import { MovimentarSaldoClienteModal } from "../feature/cliente/components/MovimentarSaldoClienteModal";
 import { NovoClienteModal } from "../feature/cliente/components/NovoClienteModal";
 import { ResumoClienteModal } from "../feature/cliente/components/ResumoClienteModal";
+import { MovimentacoesClienteModal } from "../feature/cliente/components/MovimentacoesClienteModal";
 import { clienteService } from "../services/clienteService";
 
 import type { Cliente } from "../types";
@@ -77,46 +78,46 @@ export function ClientesPage() {
   const [modalNovoAberto, setModalNovoAberto] = useState(false);
   const [clienteSelecionado, setClienteSelecionado] = useState<Cliente | null>(null);
   const [clienteResumo, setClienteResumo] = useState<Cliente | null>(null);
+  const [mostrarMovimentacoes, setMostrarMovimentacoes] = useState<Cliente | null>(null);
   const [movimentacaoCliente, setMovimentacaoCliente] = useState<Cliente | null>(null);
 
   useEffect(() => {
     async function carregarClientes() {
       const termoBusca = busca.trim();
-
-      if (!termoBusca) {
-        setClientes([]);
-        setClientesFiltrados([]);
-        setTotalRegistros(0);
-        setLoading(false);
-        return;
-      }
-
       try {
         setLoading(true);
 
-        const resultado = await clienteService.buscar(termoBusca);
+        if (!termoBusca) {
+          const response = await clienteService.listar({ pagina: paginaAtual, limite: ITENS_POR_PAGINA });
 
-        const filtrados = (resultado ?? []).filter((cliente) => {
-          const textoBusca = termoBusca.toLowerCase();
+          setClientesFiltrados(response.dados);
+          setTotalRegistros(response.totalRegistros);
+          setClientes(response.dados);
+        } else {
+          const resultado = await clienteService.buscar(termoBusca);
 
-          return [
-            cliente.nome,
-            cliente.apelido ?? "",
-            cliente.telefone ?? "",
-            cliente.cpfCnpj ?? "",
-          ]
-            .join(" ")
-            .toLowerCase()
-            .includes(textoBusca);
-        });
+          const filtrados = (resultado ?? []).filter((cliente) => {
+            const textoBusca = termoBusca.toLowerCase();
 
-        setClientesFiltrados(filtrados);
-        setTotalRegistros(filtrados.length);
+            return [
+              cliente.nome,
+              cliente.apelido ?? "",
+              cliente.telefone ?? "",
+              cliente.cpfCnpj ?? "",
+            ]
+              .join(" ")
+              .toLowerCase()
+              .includes(textoBusca);
+          });
 
-        const inicio = (paginaAtual - 1) * ITENS_POR_PAGINA;
-        const fim = inicio + ITENS_POR_PAGINA;
+          setClientesFiltrados(filtrados);
+          setTotalRegistros(filtrados.length);
 
-        setClientes(filtrados.slice(inicio, fim));
+          const inicio = (paginaAtual - 1) * ITENS_POR_PAGINA;
+          const fim = inicio + ITENS_POR_PAGINA;
+
+          setClientes(filtrados.slice(inicio, fim));
+        }
       } catch (error) {
         console.error("Erro ao carregar clientes:", error);
         toast.error("Não foi possível carregar os clientes.");
@@ -385,6 +386,12 @@ export function ClientesPage() {
             setClienteResumo(null);
           }
         }}
+        onVerMovimentacoes={() => {
+          if (clienteResumo) {
+            setMostrarMovimentacoes(clienteResumo);
+            setClienteResumo(null);
+          }
+        }}
       />
 
       <MovimentarSaldoClienteModal
@@ -392,6 +399,12 @@ export function ClientesPage() {
         cliente={movimentacaoCliente}
         onClose={() => setMovimentacaoCliente(null)}
         onMovimentado={handleMovimentacaoCliente}
+      />
+
+      <MovimentacoesClienteModal
+        aberto={mostrarMovimentacoes !== null}
+        cliente={mostrarMovimentacoes}
+        onClose={() => setMostrarMovimentacoes(null)}
       />
 
       <NovoClienteModal

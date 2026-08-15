@@ -2,17 +2,44 @@ import { api } from "./api";
 
 import type {
   ApiResponse,
+  ApiResponsePaginada,
   AtualizarClienteRequest,
   AtualizarLimiteCreditoRequest,
   Cliente,
   CriarClienteRequest,
   CriarClienteSimplificadoRequest,
+  ListarClientesParams,
+  ClientesPaginados,
+  MovimentacaoSaldoCliente,
   MovimentarSaldoClienteRequest,
 } from "../types";
 
 export const clienteService = {
-  async listar(): Promise<Cliente[]> {
-    return [];
+  async listar(
+    params: ListarClientesParams = {}
+  ): Promise<ClientesPaginados> {
+    const { data } = await api.get<ApiResponsePaginada<Cliente>>(
+      "/Clientes",
+      {
+        params: {
+          Nome: params.nome,
+          Pagina: params.pagina,
+          Limite: params.limite,
+          OrdenarPor: params.ordenarPor,
+          Ascendente: params.ascendente,
+        },
+      }
+    );
+
+    return {
+      dados: data.dados,
+      paginaAtual: data.paginaAtual,
+      totalPaginas: data.totalPaginas,
+      tamanhoPagina: data.tamanhoPagina,
+      totalRegistros: data.totalRegistros,
+      temPaginaAnterior: data.temPaginaAnterior,
+      temProximaPagina: data.temProximaPagina,
+    };
   },
 
   async cadastrar(request: CriarClienteRequest): Promise<Cliente> {
@@ -82,6 +109,37 @@ export const clienteService = {
       `/Clientes/${id}/saldo-devedor/movimentar`,
       request
     );
+  },
+
+  async historicoSaldo(
+    id: number,
+    pagina = 1,
+    limite = 10,
+    options?: {
+      usuarioId?: number | null;
+      tipo?: number | null;
+      dataInicio?: string | Date | null;
+      dataFim?: string | Date | null;
+    }
+  ): Promise<ApiResponsePaginada<MovimentacaoSaldoCliente>> {
+    const params: any = {
+      Pagina: pagina,
+      Limite: limite,
+    };
+
+    if (options) {
+      if (options.usuarioId != null) params.UsuarioId = options.usuarioId;
+      if (options.tipo != null) params.Tipo = options.tipo;
+      if (options.dataInicio) params.DataInicio = typeof options.dataInicio === "string" ? options.dataInicio : new Date(options.dataInicio).toISOString();
+      if (options.dataFim) params.DataFim = typeof options.dataFim === "string" ? options.dataFim : new Date(options.dataFim).toISOString();
+    }
+
+    const { data } = await api.get<ApiResponsePaginada<MovimentacaoSaldoCliente>>(
+      `/Clientes/${id}/saldo-devedor/historico`,
+      { params }
+    );
+
+    return data;
   },
 
   async atualizarLimiteCredito(

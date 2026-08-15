@@ -6,28 +6,21 @@ export function PdvHeader({
   caixaId,
 }: PdvHeaderProps) {
   return (
-    <header className="mb-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-sm)] sm:p-5">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-            Operação em andamento
-          </p>
+    <header className="mb-4 flex items-center justify-between rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 shadow-[var(--shadow-sm)]">
+      <div className="flex items-center gap-3">
+        <div className="text-sm font-semibold text-[var(--text-strong)]">Nova venda</div>
+        <span className="text-xs text-[var(--text-muted)]">Operação em andamento</span>
+      </div>
 
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--text-strong)] sm:text-3xl">
-            Nova venda
-          </h1>
-        </div>
+      <div className="flex items-center gap-2">
+        <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
+          <span className="h-1.5 w-1.5 rounded-full bg-current" />
+          Caixa aberto
+        </span>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
-            <span className="h-2 w-2 rounded-full bg-current" />
-            Caixa aberto
-          </span>
-
-          <span className="rounded-full border border-[var(--border)] bg-[var(--surface-secondary)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)]">
-            Caixa #{caixaId}
-          </span>
-        </div>
+        <span className="rounded-full border border-[var(--border)] bg-[var(--surface-secondary)] px-2 py-0.5 text-xs font-medium text-[var(--text-muted)]">
+          #{caixaId}
+        </span>
       </div>
     </header>
   );

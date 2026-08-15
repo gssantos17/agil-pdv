@@ -17,7 +17,7 @@ import {
   converterMoedaParaNumero,
 } from "../../../components/CurrencyInput";
 import { ModalBase } from "../../../components/ModalBase";
-import { clienteService } from "../../../services/clienteService";
+import { useClienteStore } from "../store/cliente-store";
 
 import {
   TipoMovimentacaoSaldo,
@@ -40,6 +40,7 @@ export function MovimentarSaldoClienteModal({
 }: MovimentarSaldoClienteModalProps) {
   const [valor, setValor] = useState("");
   const [tipo, setTipo] = useState<TipoMovimentacaoSaldo>(TipoMovimentacaoSaldo.Debito);
+  const [observacao, setObservacao] = useState("");
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [confirmarMovimentacao, setConfirmarMovimentacao] = useState(false);
@@ -67,6 +68,7 @@ export function MovimentarSaldoClienteModal({
     setConfirmarMovimentacao(false);
     setValor("");
     setTipo(TipoMovimentacaoSaldo.Debito);
+    setObservacao("");
   }
 
   function validarValor() {
@@ -95,21 +97,13 @@ export function MovimentarSaldoClienteModal({
     setLoading(true);
 
     try {
-      await clienteService.movimentarSaldo(cliente.id, {
+      const movimentar = useClienteStore.getState().movimentar;
+
+      const clienteAtualizado = await movimentar(cliente.id, {
         valor: valorNumerico,
         tipo,
+        observacao: observacao.trim() || null,
       });
-
-      const saldoDevedorAtualizado =
-        tipo === TipoMovimentacaoSaldo.Debito
-          ? cliente.saldoDevedor + valorNumerico
-          : Math.max(0, cliente.saldoDevedor - valorNumerico);
-
-      const clienteAtualizado: Cliente = {
-        ...cliente,
-        saldoDevedor: saldoDevedorAtualizado,
-        saldoDisponivel: Math.max(0, cliente.limiteCredito - saldoDevedorAtualizado),
-      };
 
       resetarEstado();
       onMovimentado(clienteAtualizado);
@@ -204,7 +198,7 @@ export function MovimentarSaldoClienteModal({
           </>
         }
       >
-        <div className="space-y-5">
+              <div className="space-y-5">
           <section
             className={[
               "flex items-center gap-4 rounded-xl border p-4",
@@ -279,6 +273,17 @@ export function MovimentarSaldoClienteModal({
               </div>
             </dl>
           </section>
+
+              {observacao.trim() && (
+                <section className="overflow-hidden rounded-lg border border-[var(--border)]">
+                  <dl className="divide-y divide-[var(--border)]">
+                    <div className="flex items-center gap-4 px-4 py-3.5">
+                      <dt className="text-sm text-[var(--text-muted)]">Observação</dt>
+                      <dd className="text-sm font-semibold text-[var(--text-strong)]">{observacao}</dd>
+                    </div>
+                  </dl>
+                </section>
+              )}
 
           <p className="text-xs leading-5 text-[var(--text-muted)]">
             Confirme a operação somente após revisar o valor e o tipo do movimento. Essa ação altera o saldo devedor do cliente.
@@ -379,6 +384,22 @@ export function MovimentarSaldoClienteModal({
             onChange={setValor}
             placeholder="0,00"
             aria-label="Valor da movimentação"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-semibold text-[var(--text-strong)]">
+            Observação
+            <span className="ml-1 font-normal text-[var(--text-muted)]">(opcional)</span>
+          </label>
+
+          <textarea
+            value={observacao}
+            onChange={(e) => setObservacao(e.target.value)}
+            placeholder="Motivo ou observações da movimentação"
+            rows={3}
+            disabled={loading}
+            className="w-full resize-none rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[var(--text-strong)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)] focus:ring-4 focus:ring-slate-500/10 disabled:cursor-not-allowed disabled:opacity-60"
           />
         </div>
       </div>

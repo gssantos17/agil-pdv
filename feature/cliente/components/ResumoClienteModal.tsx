@@ -55,6 +55,7 @@ interface ResumoClienteModalProps {
   onClose: () => void;
   onEditar: () => void;
   onMovimentarSaldo: () => void;
+  onVerMovimentacoes?: () => void;
 }
 
 export function ResumoClienteModal({
@@ -63,6 +64,7 @@ export function ResumoClienteModal({
   onClose,
   onEditar,
   onMovimentarSaldo,
+  onVerMovimentacoes,
 }: ResumoClienteModalProps) {
   if (!cliente) {
     return null;
@@ -77,13 +79,25 @@ export function ResumoClienteModal({
       icon={UserRound}
       largura="md"
       footer={
-        <div className="flex w-full items-center justify-end gap-3">
+        <div className="flex w-full flex-wrap items-center justify-end gap-3">
           <button
             type="button"
             onClick={onClose}
             className="rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold text-[var(--text)] transition hover:bg-[var(--surface)]"
           >
             Fechar
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (onVerMovimentacoes) {
+                onVerMovimentacoes();
+              }
+            }}
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-2.5 text-sm font-semibold text-[var(--text-strong)] transition hover:bg-[var(--surface)]"
+          >
+            Movimentações
           </button>
 
           <button
