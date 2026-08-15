@@ -1,10 +1,8 @@
 import {
-  Boxes,
   PackageSearch,
   ReceiptText,
   ShoppingCart,
   Truck,
-  UserCog,
   UsersRound,
   WalletCards,
 } from "lucide-react";
@@ -31,10 +29,10 @@ interface Atalho {
   destaque?: boolean;
 }
 
-const atalhosOperacao: Atalho[] = [
+const atalhosAcessoRapido: Atalho[] = [
   {
     titulo: "Nova venda",
-    descricao: "Iniciar uma nova operação no PDV.",
+    descricao: "Ativar o PDV",
     path: "/pdv",
     icon: ShoppingCart,
     exigeCaixa: true,
@@ -42,42 +40,33 @@ const atalhosOperacao: Atalho[] = [
   },
   {
     titulo: "Caixa",
-    descricao: "Movimentações e fechamento do caixa.",
+    descricao: "Movimentações",
     path: "/caixa",
     icon: WalletCards,
   },
   {
     titulo: "Vendas",
-    descricao: "Consultar as vendas realizadas.",
+    descricao: "Histórico",
     path: "/vendas",
     icon: ReceiptText,
   },
-];
-
-const atalhosCadastros: Atalho[] = [
   {
     titulo: "Produtos",
-    descricao: "Consultar estoque e gerenciar produtos.",
+    descricao: "Estoque",
     path: "/produtos",
     icon: PackageSearch,
   },
   {
     titulo: "Clientes",
-    descricao: "Consultar e cadastrar clientes.",
+    descricao: "Cadastro",
     path: "/clientes",
     icon: UsersRound,
   },
   {
     titulo: "Fornecedores",
-    descricao: "Gerenciar os fornecedores cadastrados.",
+    descricao: "Parceiros",
     path: "/fornecedores",
     icon: Truck,
-  },
-  {
-    titulo: "Usuários",
-    descricao: "Gerenciar acessos ao sistema.",
-    path: "/usuarios",
-    icon: UserCog,
   },
 ];
 
@@ -115,7 +104,7 @@ export function HomePage() {
 
   return (
     <>
-      <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
         <header className="mb-6">
           <p className="text-sm font-medium text-[var(--text-muted)]">
             Visão geral
@@ -124,34 +113,27 @@ export function HomePage() {
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[var(--text-strong)] sm:text-3xl">
             Início
           </h1>
-
-          <p className="mt-2 max-w-2xl text-sm text-[var(--text-muted)]">
-            Acesse rapidamente as principais operações do sistema.
-          </p>
         </header>
 
-        <CaixaStatusCard
-          caixaAtual={caixaAtual}
-          loading={loading}
-          onAbrirCaixa={() =>
-            setModalAbrirCaixa(true)
-          }
-        />
+        <div className="mb-6">
+          <CaixaStatusCard
+            caixaAtual={caixaAtual}
+            loading={loading}
+            onAbrirCaixa={() =>
+              setModalAbrirCaixa(true)
+            }
+          />
+        </div>
 
-        <section className="mb-8">
-          <div className="mb-4 flex items-center gap-2">
-            <Boxes
-              size={19}
-              className="text-[var(--text-muted)]"
-            />
-
+        <section>
+          <div className="mb-4">
             <h2 className="text-base font-semibold text-[var(--text-strong)]">
-              Operação
+              Acesso rápido
             </h2>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {atalhosOperacao.map((atalho) => (
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {atalhosAcessoRapido.map((atalho) => (
               <AtalhoCard
                 key={atalho.path}
                 titulo={atalho.titulo}
@@ -164,31 +146,6 @@ export function HomePage() {
                   !caixaAtual
                 }
                 motivoDesabilitado="Abra um caixa para iniciar uma venda."
-              />
-            ))}
-          </div>
-        </section>
-
-        <section>
-          <div className="mb-4 flex items-center gap-2">
-            <Boxes
-              size={19}
-              className="text-[var(--text-muted)]"
-            />
-
-            <h2 className="text-base font-semibold text-[var(--text-strong)]">
-              Cadastros
-            </h2>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {atalhosCadastros.map((atalho) => (
-              <AtalhoCard
-                key={atalho.path}
-                titulo={atalho.titulo}
-                descricao={atalho.descricao}
-                path={atalho.path}
-                icon={atalho.icon}
               />
             ))}
           </div>

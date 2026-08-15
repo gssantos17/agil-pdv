@@ -100,11 +100,13 @@ export const PerfilUsuario = {
 export type PerfilUsuario =
   (typeof PerfilUsuario)[keyof typeof PerfilUsuario];
 
-  export const TipoMovimentacaoEstoque = {
-  SaidaPorVenda: 0,
-  EntradaPorCompra: 1,
-  AjustePorPerdaAvaria: 2,
-  AjustePorSobraContagem: 3,
+export const TipoMovimentacaoEstoque = {
+  SaidaPorVenda: 1,
+  EntradaPorCompra: 2,
+  AjustePorPerdaAvaria: 3,
+  EntradaPorCancelamentoVenda: 4,
+  AjusteManualEntrada: 5,
+  AjusteManualSaida: 6,
 } as const;
 
 export type TipoMovimentacaoEstoque =

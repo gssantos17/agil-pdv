@@ -47,6 +47,12 @@ const atalhos: AtalhoAjuda[] = [
     icon: WalletCards,
   },
   {
+    tecla: "Q",
+    titulo: "Quantidade",
+    descricao: "Foca o campo de quantidade do primeiro item da venda para digitação rápida.",
+    icon: Keyboard,
+  },
+  {
     tecla: "F6",
     titulo: "Buscar produto",
     descricao: "Posiciona o cursor no campo de busca de produtos.",

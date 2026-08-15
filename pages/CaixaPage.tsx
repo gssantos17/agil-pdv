@@ -262,14 +262,24 @@ export function CaixaPage() {
 
               <div>
                 <h2 className="text-lg font-semibold text-[var(--text-strong)]">
-                  Abrir caixa
+                  {acao === "movimentar"
+                    ? "Caixa fechado"
+                    : "Abrir caixa"}
                 </h2>
 
                 <p className="mt-1 text-sm text-[var(--text-muted)]">
-                  Informe o valor disponível no caixa no início da operação.
+                  {acao === "movimentar"
+                    ? "Para movimentar o caixa, primeiro é preciso abrir uma operação ativa."
+                    : "Informe o valor disponível no caixa no início da operação."}
                 </p>
               </div>
             </div>
+
+            {acao === "movimentar" && (
+              <div className="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/20 dark:text-amber-300">
+                O próximo passo da operação é abrir o caixa e voltar para a tela de movimentações.
+              </div>
+            )}
 
             <form
               onSubmit={handleAbrirCaixa}

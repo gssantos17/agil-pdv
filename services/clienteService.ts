@@ -11,6 +11,10 @@ import type {
 } from "../types";
 
 export const clienteService = {
+  async listar(): Promise<Cliente[]> {
+    return [];
+  },
+
   async cadastrar(request: CriarClienteRequest): Promise<Cliente> {
     const { data } = await api.post<ApiResponse<Cliente>>(
       "/Clientes",
@@ -57,13 +61,14 @@ export const clienteService = {
   },
 
   async buscar(termo: string): Promise<Cliente[]> {
+    const termoNormalizado = termo.trim();
+    const params = termoNormalizado
+      ? { termo: termoNormalizado }
+      : undefined;
+
     const { data } = await api.get<ApiResponse<Cliente[]>>(
       "/Clientes/buscar",
-      {
-        params: {
-          termo,
-        },
-      }
+      params ? { params } : undefined
     );
 
     return data.dados;

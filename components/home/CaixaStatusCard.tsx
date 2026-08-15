@@ -4,6 +4,7 @@ import {
   Clock3,
   LoaderCircle,
   LockKeyhole,
+  ShoppingCart,
   WalletCards,
 } from "lucide-react";
 
@@ -83,14 +84,16 @@ export function CaixaStatusCard({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onAbrirCaixa}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-slate-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 focus-visible:ring-4 focus-visible:ring-slate-500/20 dark:bg-slate-200 dark:text-slate-900 dark:hover:bg-white"
-          >
-            <CircleDollarSign size={18} />
-            Abrir caixa
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={onAbrirCaixa}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-slate-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 focus-visible:ring-4 focus-visible:ring-slate-500/20 dark:bg-slate-200 dark:text-slate-900 dark:hover:bg-white"
+            >
+              <CircleDollarSign size={18} />
+              Abrir caixa
+            </button>
+          </div>
         </div>
       </section>
     );
@@ -151,6 +154,14 @@ export function CaixaStatusCard({
 
           <div className="flex flex-wrap gap-2 border-t border-[var(--border)] pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
             <Link
+              to="/pdv"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-slate-200 dark:text-slate-900 dark:hover:bg-white"
+            >
+              <ShoppingCart size={17} />
+              Nova venda
+            </Link>
+
+            <Link
               to="/caixa?acao=movimentar"
               className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface-secondary)]"
             >
@@ -160,7 +171,7 @@ export function CaixaStatusCard({
 
             <Link
               to="/caixa/fechamento"
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-slate-200 dark:text-slate-900 dark:hover:bg-white"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface-secondary)]"
             >
               <LockKeyhole size={17} />
               Fechar caixa

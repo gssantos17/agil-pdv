@@ -10,10 +10,14 @@ import { MainLayout } from "../layouts/MainLayout";
 
 import { CaixaPage } from "../pages/CaixaPage";
 import { FechamentoCaixaPage } from "../pages/FechamentoCaixaPage";
+import { ClientesPage } from "../pages/ClientesPage";
+import { FornecedoresPage } from "../pages/FornecedoresPage";
 import { HomePage } from "../pages/HomePage";
 import { LoginPage } from "../pages/LoginPage";
 import { PdvPage } from "../pages/PdvPage";
-import { PlaceholderPage } from "../pages/PlaceholderPage";
+import { ProdutosPage } from "../pages/ProdutosPage";
+import { RelatoriosPage } from "../pages/RelatoriosPage";
+import { UsuariosPage } from "../pages/UsuariosPage";
 import { VendasPage } from "../pages/VendasPage";
 
 export function AppRouter() {
@@ -61,22 +65,12 @@ export function AppRouter() {
 
         <Route
           path="produtos"
-          element={
-            <PlaceholderPage
-              titulo="Produtos"
-              descricao="O cadastro e a consulta de produtos serão implementados aqui."
-            />
-          }
+          element={<ProdutosPage />}
         />
 
         <Route
           path="clientes"
-          element={
-            <PlaceholderPage
-              titulo="Clientes"
-              descricao="O cadastro e a consulta de clientes serão implementados aqui."
-            />
-          }
+          element={<ClientesPage />}
         />
 
         <Route
@@ -86,22 +80,17 @@ export function AppRouter() {
 
         <Route
           path="fornecedores"
-          element={
-            <PlaceholderPage
-              titulo="Fornecedores"
-              descricao="O cadastro e a consulta de fornecedores serão implementados aqui."
-            />
-          }
+          element={<FornecedoresPage />}
         />
 
         <Route
           path="usuarios"
-          element={
-            <PlaceholderPage
-              titulo="Usuários"
-              descricao="A administração de usuários será implementada aqui."
-            />
-          }
+          element={<UsuariosPage />}
+        />
+
+        <Route
+          path="relatorios"
+          element={<RelatoriosPage />}
         />
       </Route>
 

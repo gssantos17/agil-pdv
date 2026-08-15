@@ -1,6 +1,4 @@
 import {
-  Minus,
-  Plus,
   ShoppingCart,
   Trash2,
 } from "lucide-react";
@@ -22,6 +20,89 @@ const formatadorMoeda = new Intl.NumberFormat("pt-BR", {
   style: "currency",
   currency: "BRL",
 });
+
+function formatarUnidadeMedida(
+  unidade: number
+): string {
+  switch (unidade) {
+    case 0:
+      return "un";
+    case 1:
+      return "kg";
+    case 2:
+      return "g";
+    case 3:
+      return "cx";
+    case 4:
+      return "fd";
+    case 5:
+      return "lt";
+    case 6:
+      return "ml";
+    case 7:
+      return "m";
+    case 8:
+      return "m²";
+    case 9:
+      return "pct";
+    default:
+      return "un";
+  }
+}
+
+function formatarQuantidadeParaInput(
+  quantidade: number,
+  unidade: number
+): string {
+  if (unidade === 1) {
+    return quantidade.toFixed(3).replace(".", ",");
+  }
+
+  if (unidade === 2) {
+    return String(Math.round(quantidade));
+  }
+
+  return Number.isInteger(quantidade)
+    ? String(quantidade)
+    : quantidade.toFixed(2).replace(".", ",");
+}
+
+function normalizarQuantidadeDigitada(
+  valor: string,
+  unidade: number
+): number {
+  const valorNormalizado = valor
+    .replace(/\s+/g, "")
+    .replace(",", ".")
+    .trim();
+
+  if (!valorNormalizado) {
+    return 0;
+  }
+
+  const numero = Number(valorNormalizado);
+
+  if (Number.isNaN(numero)) {
+    return 0;
+  }
+
+  if (unidade === 1) {
+    const jaTemDecimal =
+      valorNormalizado.includes(".");
+
+    if (jaTemDecimal) {
+      return Number(numero.toFixed(3));
+    }
+
+    return Number((numero / 1000).toFixed(3));
+  }
+
+  return Number(numero.toFixed(2));
+}
+
+function obterPassoQuantidade(unidade: number): number {
+  return unidade === 1 ? 0.001 : 1;
+}
 
 export function ItensVendaCard({
   itens,
@@ -109,15 +190,48 @@ export function ItensVendaCard({
                 item.quantidade >=
                 item.estoqueDisponivel;
 
+              const estoqueCritico =
+                item.estoqueDisponivel <= 5;
+
+              const unidade =
+                formatarUnidadeMedida(
+                  item.unidadeMedida
+                );
+
+              const passoQuantidade =
+                obterPassoQuantidade(
+                  item.unidadeMedida
+                );
+
               return (
                 <div
                   key={item.produtoId}
-                  className="grid gap-4 px-4 py-4 md:grid-cols-[minmax(0,1fr)_130px_120px_44px] md:items-center"
+                  className={[
+                    "grid gap-4 px-4 py-4 md:grid-cols-[minmax(0,1fr)_150px_120px_44px] md:items-center",
+                    atingiuEstoque
+                      ? "bg-amber-50/50 dark:bg-amber-950/10"
+                      : "",
+                  ].join(" ")}
                 >
                   <div className="min-w-0">
-                    <strong className="block truncate text-sm font-semibold text-[var(--text-strong)]">
-                      {item.nome}
-                    </strong>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <strong className="block truncate text-sm font-semibold text-[var(--text-strong)]">
+                        {item.nome}
+                      </strong>
+
+                      <span
+                        className={[
+                          "rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+                          estoqueCritico
+                            ? "bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300"
+                            : "bg-[var(--surface-secondary)] text-[var(--text-muted)]",
+                        ].join(" ")}
+                      >
+                        {estoqueCritico
+                          ? "Estoque baixo"
+                          : "Disponível"}
+                      </span>
+                    </div>
 
                     <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--text-muted)]">
                       <span>
@@ -134,49 +248,38 @@ export function ItensVendaCard({
 
                       <span>
                         Estoque:{" "}
-                        {item.estoqueDisponivel}
+                        {item.estoqueDisponivel} {unidade}
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-start gap-2 md:justify-center">
-                    <button
-                      type="button"
-                      onClick={() =>
+                  <div className="flex items-center justify-start md:justify-center">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      min={0}
+                      step={passoQuantidade}
+                      value={formatarQuantidadeParaInput(
+                        item.quantidade,
+                        item.unidadeMedida
+                      )}
+                      data-quantity-input="true"
+                      onChange={(event) => {
+                        const valorDigitado =
+                          normalizarQuantidadeDigitada(
+                            event.target.value,
+                            item.unidadeMedida
+                          );
+
                         onAlterarQuantidade(
                           item.produtoId,
-                          item.quantidade - 1
-                        )
-                      }
-                      aria-label={`Diminuir quantidade de ${item.nome}`}
-                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--text-strong)] transition hover:bg-[var(--surface-secondary)]"
-                    >
-                      <Minus size={16} />
-                    </button>
-
-                    <span className="min-w-10 text-center text-sm font-semibold text-[var(--text-strong)]">
-                      {item.quantidade}
-                    </span>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onAlterarQuantidade(
-                          item.produtoId,
-                          item.quantidade + 1
-                        )
-                      }
-                      disabled={atingiuEstoque}
-                      title={
-                        atingiuEstoque
-                          ? "Quantidade máxima disponível em estoque"
-                          : "Aumentar quantidade"
-                      }
-                      aria-label={`Aumentar quantidade de ${item.nome}`}
-                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--text-strong)] transition hover:bg-[var(--surface-secondary)] disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      <Plus size={16} />
-                    </button>
+                          valorDigitado
+                        );
+                      }}
+                      aria-label={`Quantidade de ${item.nome}`}
+                      title={`Quantidade de ${item.nome}`}
+                      className="w-28 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-center text-sm font-semibold text-[var(--text-strong)] outline-none transition focus:border-[var(--border-strong)] focus:ring-4 focus:ring-slate-500/10"
+                    />
                   </div>
 
                   <strong className="text-left text-sm font-semibold text-[var(--text-strong)] md:text-right">

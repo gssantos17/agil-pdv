@@ -1,3 +1,5 @@
+import axios from "axios";
+
 import { api } from "./api";
 
 import type {
@@ -16,12 +18,25 @@ import type {
 
 export const produtoService = {
   async cadastrar(request: CriarProdutoRequest): Promise<Produto> {
-    const { data } = await api.post<ApiResponse<Produto>>(
-      "/Produtos",
-      request
-    );
+    try {
+      const { data } = await api.post<ApiResponse<Produto>>(
+        "/Produtos",
+        request
+      );
 
-    return data.dados;
+      return data.dados;
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        const mensagem =
+          typeof error.response?.data?.mensagem === "string"
+            ? error.response.data.mensagem
+            : "Não foi possível cadastrar o produto.";
+
+        throw new Error(mensagem);
+      }
+
+      throw error;
+    }
   },
 
   async listar(

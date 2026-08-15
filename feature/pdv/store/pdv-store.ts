@@ -14,6 +14,20 @@ import type {
   Venda,
 } from "../../../types";
 
+function obterPassoQuantidade(
+  unidadeMedida: UnidadeMedida
+): number {
+  if (unidadeMedida === 1) {
+    return 0.001;
+  }
+
+  if (unidadeMedida === 2) {
+    return 1;
+  }
+
+  return 1;
+}
+
 export interface ItemPdv {
   produtoId: number;
   nome: string;
@@ -107,7 +121,20 @@ export const usePdvStore = create<PdvState>((set, get) => ({
   },
 
   adicionarProduto(produto, quantidade = 1) {
-    if (quantidade <= 0) {
+    const passoPadrao = obterPassoQuantidade(
+      produto.unidadeMedida
+    );
+
+    const quantidadeNormalizada =
+      Number(
+        (
+          Math.max(quantidade, passoPadrao) === quantidade
+            ? quantidade
+            : passoPadrao
+        ).toFixed(2)
+      );
+
+    if (quantidadeNormalizada <= 0) {
       throw new Error(
         "A quantidade do produto deve ser maior que zero."
       );
@@ -118,8 +145,12 @@ export const usePdvStore = create<PdvState>((set, get) => ({
     );
 
     if (itemExistente) {
-      const novaQuantidade =
-        itemExistente.quantidade + quantidade;
+      const novaQuantidade = Number(
+        (
+          itemExistente.quantidade +
+          quantidadeNormalizada
+        ).toFixed(2)
+      );
 
       if (novaQuantidade > itemExistente.estoqueDisponivel) {
         throw new Error(
@@ -141,7 +172,7 @@ export const usePdvStore = create<PdvState>((set, get) => ({
       return;
     }
 
-    if (quantidade > produto.estoqueAtual) {
+    if (quantidadeNormalizada > produto.estoqueAtual) {
       throw new Error(
         `Estoque insuficiente para o produto ${produto.nome}.`
       );
@@ -153,7 +184,7 @@ export const usePdvStore = create<PdvState>((set, get) => ({
       codigoBarras: produto.codigoBarras,
       precoUnitario: produto.precoVenda,
       unidadeMedida: produto.unidadeMedida,
-      quantidade,
+      quantidade: quantidadeNormalizada,
       estoqueDisponivel: produto.estoqueAtual,
     };
 
@@ -179,7 +210,11 @@ export const usePdvStore = create<PdvState>((set, get) => ({
   },
 
   alterarQuantidade(produtoId, quantidade) {
-    if (quantidade <= 0) {
+    const quantidadeNormalizada = Number(
+      quantidade.toFixed(2)
+    );
+
+    if (quantidadeNormalizada <= 0) {
       get().removerProduto(produtoId);
       return;
     }
@@ -192,7 +227,7 @@ export const usePdvStore = create<PdvState>((set, get) => ({
       throw new Error("Produto não encontrado na venda.");
     }
 
-    if (quantidade > item.estoqueDisponivel) {
+    if (quantidadeNormalizada > item.estoqueDisponivel) {
       throw new Error(
         `Estoque insuficiente para o produto ${item.nome}.`
       );
@@ -203,7 +238,7 @@ export const usePdvStore = create<PdvState>((set, get) => ({
         itemAtual.produtoId === produtoId
           ? {
               ...itemAtual,
-              quantidade,
+              quantidade: quantidadeNormalizada,
             }
           : itemAtual
       );

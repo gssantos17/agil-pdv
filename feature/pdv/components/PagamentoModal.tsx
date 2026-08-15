@@ -217,6 +217,9 @@ export function PagamentoModal({
     Number.isFinite(valorPagamentoNumero) &&
     valorPagamentoNumero > 0;
 
+  const valorEmDinheiro =
+    formaPagamento === FormaPagamento.Dinheiro;
+
   const crediarioValido =
     formaPagamento !== FormaPagamento.Crediario ||
     Boolean(cliente);
@@ -361,11 +364,11 @@ export function PagamentoModal({
       );
 
     if (
-      formaPagamento !== FormaPagamento.Dinheiro &&
+      !valorEmDinheiro &&
       valor > valorRestanteSemPagamentoAtual
     ) {
       setErro(
-        "Somente pagamentos em dinheiro podem gerar troco."
+        "Este pagamento não pode ultrapassar o valor restante da venda."
       );
 
       return null;
@@ -524,7 +527,11 @@ export function PagamentoModal({
       bloqueado={confirmando}
       largura="lg"
       titulo="Pagamento da venda"
-      descricao="Informe uma ou mais formas de pagamento."
+      descricao={
+        pagamentoCompleto
+          ? "Venda quitada. Confirme para concluir a operação."
+          : "Informe uma ou mais formas de pagamento para fechar a venda."
+      }
       icon={WalletCards}
       footer={
         <>
@@ -555,7 +562,9 @@ export function PagamentoModal({
 
             {confirmando
               ? "Finalizando..."
-              : "Finalizar venda"}
+              : pagamentoCompleto
+                ? "Confirmar pagamento"
+                : "Finalizar venda"}
           </button>
         </>
       }
@@ -582,8 +591,22 @@ export function PagamentoModal({
             </strong>
           </div>
 
-          <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
+          <div
+            className={[
+              "rounded-lg border p-4",
+              troco > 0
+                ? "border-emerald-200 bg-emerald-50 dark:border-emerald-900/60 dark:bg-emerald-950/30"
+                : "border-[var(--border)] bg-[var(--surface-secondary)]",
+            ].join(" ")}
+          >
+            <p
+              className={[
+                "text-xs font-medium uppercase tracking-wide",
+                troco > 0
+                  ? "text-emerald-700 dark:text-emerald-300"
+                  : "text-[var(--text-muted)]",
+              ].join(" ")}
+            >
               {troco > 0 ? "Troco" : "Restante"}
             </p>
 
@@ -591,7 +614,7 @@ export function PagamentoModal({
               className={[
                 "mt-1 block text-lg font-semibold",
                 troco > 0
-                  ? "text-emerald-600 dark:text-emerald-400"
+                  ? "text-emerald-700 dark:text-emerald-300"
                   : "text-[var(--text-strong)]",
               ].join(" ")}
             >

@@ -72,7 +72,7 @@ export function VendaConcluidaModal({
       bloqueado={processando}
       largura="md"
       titulo={`Venda #${venda.numeroSequencial}`}
-      descricao="Resumo da operação realizada."
+      descricao="Operação concluída com sucesso."
       icon={ReceiptText}
       footer={
         <div className="flex w-full items-center justify-between gap-3">
@@ -111,7 +111,7 @@ export function VendaConcluidaModal({
               </strong>
             </div>
 
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-strong)]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-100 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
               <ReceiptText size={20} />
             </div>
           </div>
@@ -126,6 +126,10 @@ export function VendaConcluidaModal({
                 )}
               </span>
             </div>
+          </div>
+
+          <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-200">
+            Venda finalizada e registrada com sucesso.
           </div>
         </section>
 

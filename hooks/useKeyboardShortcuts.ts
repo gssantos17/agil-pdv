@@ -23,22 +23,39 @@ export function useKeyboardShortcuts(
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
+      if (event.repeat) {
+        return;
+      }
+
       const elemento =
         event.target as HTMLElement | null;
 
       const estaDigitando =
-        elemento?.tagName === "INPUT" ||
-        elemento?.tagName === "TEXTAREA" ||
-        elemento?.tagName === "SELECT" ||
-        elemento?.isContentEditable === true;
+        elemento instanceof HTMLElement &&
+        (
+          elemento.closest(
+            "input, textarea, select"
+          ) !== null ||
+          elemento.isContentEditable ||
+          elemento.closest(
+            "[contenteditable='true']"
+          ) !== null
+        );
 
       const atalho = shortcutsRef.current.find(
-        (item) =>
-          item.key.toLowerCase() ===
-            event.key.toLowerCase() &&
-          Boolean(item.ctrl) === event.ctrlKey &&
-          Boolean(item.alt) === event.altKey &&
-          Boolean(item.shift) === event.shiftKey
+        (item) => {
+          const codigoTecla = item.key.toLowerCase();
+          const teclaAtivada =
+            event.key.toLowerCase() === codigoTecla ||
+            event.code.toLowerCase() === codigoTecla;
+
+          return (
+            teclaAtivada &&
+            Boolean(item.ctrl) === (event.ctrlKey || event.metaKey) &&
+            Boolean(item.alt) === event.altKey &&
+            Boolean(item.shift) === event.shiftKey
+          );
+        }
       );
 
       if (!atalho) {

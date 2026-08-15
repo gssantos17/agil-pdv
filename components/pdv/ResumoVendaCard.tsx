@@ -31,17 +31,25 @@ export function ResumoVendaCard({
   return (
     <section className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)]">
       <header className="border-b border-[var(--border)] px-5 py-4">
-        <h2 className="text-sm font-semibold text-[var(--text-strong)]">
-          Resumo da venda
-        </h2>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-semibold text-[var(--text-strong)]">
+              Resumo da venda
+            </h2>
 
-        <p className="mt-1 text-xs text-[var(--text-muted)]">
-          Valores da operação atual
-        </p>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
+              Valores da operação atual
+            </p>
+          </div>
+
+          <div className="rounded-full bg-[var(--surface-secondary)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+            {possuiItens ? "Em aberto" : "Vazia"}
+          </div>
+        </div>
       </header>
 
       <div className="px-5 py-5">
-        <div className="space-y-4">
+        <div className="space-y-3">
           <div className="flex items-center justify-between gap-4">
             <span className="text-sm text-[var(--text-muted)]">
               Subtotal
@@ -88,7 +96,7 @@ export function ResumoVendaCard({
       <div className="border-t border-[var(--border)] bg-[var(--surface-secondary)] px-5 py-5">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <span className="block text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
+            <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
               Total a pagar
             </span>
 

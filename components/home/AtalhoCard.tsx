@@ -25,10 +25,10 @@ export function AtalhoCard({
     destaque && !desabilitado;
 
   const conteudo = (
-    <>
+    <div className="flex items-start gap-3">
       <div
         className={[
-          "mb-4 flex h-11 w-11 items-center justify-center rounded-lg transition",
+          "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition",
           desabilitado
             ? "bg-[var(--surface-secondary)] text-[var(--text-muted)]"
             : destaqueAtivo
@@ -36,35 +36,37 @@ export function AtalhoCard({
               : "bg-[var(--surface-secondary)] text-[var(--text-strong)]",
         ].join(" ")}
       >
-        <Icon size={21} />
+        <Icon size={20} />
       </div>
 
-      <h3
-        className={[
-          "text-sm font-semibold",
-          destaqueAtivo
-            ? "text-white"
-            : desabilitado
-              ? "text-[var(--text-muted)]"
-              : "text-[var(--text-strong)]",
-        ].join(" ")}
-      >
-        {titulo}
-      </h3>
+      <div className="min-w-0 flex-1">
+        <h3
+          className={[
+            "text-sm font-semibold",
+            destaqueAtivo
+              ? "text-white"
+              : desabilitado
+                ? "text-[var(--text-muted)]"
+                : "text-[var(--text-strong)]",
+          ].join(" ")}
+        >
+          {titulo}
+        </h3>
 
-      <p
-        className={[
-          "mt-1 text-sm leading-5",
-          destaqueAtivo
-            ? "text-white/80"
-            : "text-[var(--text-muted)]",
-        ].join(" ")}
-      >
-        {desabilitado
-          ? motivoDesabilitado
-          : descricao}
-      </p>
-    </>
+        <p
+          className={[
+            "mt-1 text-xs leading-5",
+            destaqueAtivo
+              ? "text-white/80"
+              : "text-[var(--text-muted)]",
+          ].join(" ")}
+        >
+          {desabilitado
+            ? motivoDesabilitado
+            : descricao}
+        </p>
+      </div>
+    </div>
   );
 
   if (desabilitado) {
@@ -72,7 +74,7 @@ export function AtalhoCard({
       <div
         aria-disabled="true"
         title={motivoDesabilitado}
-        className="cursor-not-allowed rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 opacity-60 shadow-[var(--shadow-sm)]"
+        className="cursor-not-allowed rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 opacity-60 shadow-[var(--shadow-sm)]"
       >
         {conteudo}
       </div>
@@ -83,7 +85,7 @@ export function AtalhoCard({
     <Link
       to={path}
       className={[
-        "group rounded-xl border p-4 shadow-[var(--shadow-sm)] transition",
+        "group block rounded-xl border p-3.5 shadow-[var(--shadow-sm)] transition",
         "hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]",
         destaqueAtivo
           ? "border-[rgba(69,172,93,0.65)] bg-[#45AC5D] hover:border-[rgba(69,172,93,0.95)] hover:bg-[#3FA456] hover:shadow-[0_8px_24px_rgba(69,172,93,0.20)]"

@@ -151,6 +151,19 @@ export function PdvPage() {
   const subtotal = obterSubtotal();
   const total = obterTotal();
 
+  function focarPrimeiroCampoQuantidade() {
+    const campoQuantidade = document.querySelector(
+      '[data-quantity-input="true"]'
+    ) as HTMLInputElement | null;
+
+    if (!campoQuantidade) {
+      return;
+    }
+
+    campoQuantidade.focus();
+    campoQuantidade.select();
+  }
+
   const possuiModalOperacionalAberto =
     modalClienteAberto ||
     modalDescontoAberto ||
@@ -205,6 +218,14 @@ export function PdvPage() {
           !possuiModalOperacionalAberto
         ) {
           setModalPagamentoAberto(true);
+        }
+      },
+    },
+    {
+      key: "q",
+      action: () => {
+        if (!possuiModalOperacionalAberto) {
+          focarPrimeiroCampoQuantidade();
         }
       },
     },

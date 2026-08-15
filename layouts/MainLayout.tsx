@@ -1,10 +1,13 @@
 
 import {
+  Building2,
   Home,
   LogOut,
   Menu,
   Package,
   ShoppingCart,
+  Users,
+  WalletCards,
   X,
 } from "lucide-react";
 
@@ -22,21 +25,61 @@ import { usePdvStore } from "../feature/pdv/store/pdv-store";
 
 import { PerfilUsuario } from "../types";
 
-const menuItems = [
+const menuGroups = [
   {
-    label: "Início",
-    path: "/",
-    icon: Home,
+    label: "Operação",
+    items: [
+      {
+        label: "Início",
+        path: "/",
+        icon: Home,
+      },
+      {
+        label: "PDV",
+        path: "/pdv",
+        icon: ShoppingCart,
+      },
+      {
+        label: "Caixa",
+        path: "/caixa",
+        icon: WalletCards,
+      },
+      {
+        label: "Vendas",
+        path: "/vendas",
+        icon: ShoppingCart,
+      },
+    ],
   },
   {
-    label: "PDV",
-    path: "/pdv",
-    icon: ShoppingCart,
+    label: "Cadastros",
+    items: [
+      {
+        label: "Produtos",
+        path: "/produtos",
+        icon: Package,
+      },
+      {
+        label: "Clientes",
+        path: "/clientes",
+        icon: Users,
+      },
+      {
+        label: "Fornecedores",
+        path: "/fornecedores",
+        icon: Building2,
+      },
+    ],
   },
   {
-    label: "Produtos",
-    path: "/produtos",
-    icon: Package,
+    label: "Administração",
+    items: [
+      {
+        label: "Usuários",
+        path: "/usuarios",
+        icon: Users,
+      },
+    ],
   },
 ];
 
@@ -206,56 +249,66 @@ export function MainLayout() {
       <div className="flex min-h-0 flex-1">
         <aside
           className={[
-            "fixed inset-y-16 left-0 z-30 w-64 border-r border-[var(--border)]",
-            "bg-[var(--surface)] p-4 transition-transform duration-200",
-            "md:static md:block md:translate-x-0",
-            menuAberto
-              ? "translate-x-0"
-              : "-translate-x-full",
+            "fixed inset-y-16 left-0 z-30 w-72 border-r border-[var(--border)] bg-[var(--surface)]",
+            "transition-transform duration-200 md:static md:block md:translate-x-0",
+            menuAberto ? "translate-x-0" : "-translate-x-full",
           ].join(" ")}
         >
-          <nav className="space-y-1">
-            {menuItems.map((item) => {
-              const Icon = item.icon;
+          <div className="flex h-full flex-col p-4">
+            <nav className="space-y-5 overflow-y-auto pb-4">
+              {menuGroups.map((grupo) => (
+                <div key={grupo.label} className="space-y-2">
+                  <p className="px-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                    {grupo.label}
+                  </p>
 
-              return (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  end={item.path === "/"}
-                  onClick={() =>
-                    setMenuAberto(false)
-                  }
-                  className={({ isActive }) =>
-                    [
-                      "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition",
-                      isActive
-                        ? "bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white"
-                        : "text-[var(--text)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-strong)]",
-                    ].join(" ")
-                  }
-                >
-                  <Icon size={18} />
-                  {item.label}
-                </NavLink>
-              );
-            })}
-          </nav>
+                  <div className="space-y-1">
+                    {grupo.items.map((item) => {
+                      const Icon = item.icon;
 
-          <div className="mt-6 border-t border-[var(--border)] pt-4 md:hidden">
-            <p className="truncate text-sm font-semibold text-[var(--text-strong)]">
-              {nomeOperador}
-            </p>
+                      return (
+                        <NavLink
+                          key={item.path}
+                          to={item.path}
+                          end={item.path === "/"}
+                          onClick={() => setMenuAberto(false)}
+                          className={({ isActive }) =>
+                            [
+                              "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
+                              isActive
+                                ? "bg-slate-200 text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white"
+                                : "text-[var(--text)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-strong)]",
+                            ].join(" ")
+                          }
+                        >
+                          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text-strong)]">
+                            <Icon size={16} />
+                          </span>
 
-            <p className="mt-1 text-xs text-[var(--text-muted)]">
-              {nomePerfil}
-            </p>
+                          <span>{item.label}</span>
+                        </NavLink>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </nav>
 
-            <p className="mt-1 text-xs text-[var(--text-muted)]">
-              {caixaAtual
-                ? `Caixa #${caixaAtual.id} aberto`
-                : "Nenhum caixa aberto"}
-            </p>
+            <div className="mt-auto border-t border-[var(--border)] pt-4 md:hidden">
+              <p className="truncate text-sm font-semibold text-[var(--text-strong)]">
+                {nomeOperador}
+              </p>
+
+              <p className="mt-1 text-xs text-[var(--text-muted)]">
+                {nomePerfil}
+              </p>
+
+              <p className="mt-1 text-xs text-[var(--text-muted)]">
+                {caixaAtual
+                  ? `Caixa #${caixaAtual.id} aberto`
+                  : "Nenhum caixa aberto"}
+              </p>
+            </div>
           </div>
         </aside>
 

@@ -32,6 +32,35 @@ const formatadorMoeda = new Intl.NumberFormat("pt-BR", {
   currency: "BRL",
 });
 
+function formatarUnidadeMedida(
+  unidade: number
+): string {
+  switch (unidade) {
+    case 0:
+      return "un";
+    case 1:
+      return "kg";
+    case 2:
+      return "g";
+    case 3:
+      return "cx";
+    case 4:
+      return "fd";
+    case 5:
+      return "lt";
+    case 6:
+      return "ml";
+    case 7:
+      return "m";
+    case 8:
+      return "m²";
+    case 9:
+      return "pct";
+    default:
+      return "un";
+  }
+}
+
 export const BuscarProdutoPdv = forwardRef<
   BuscarProdutoPdvRef,
   BuscarProdutoPdvProps
@@ -194,8 +223,7 @@ export const BuscarProdutoPdv = forwardRef<
           </div>
 
           <p className="mt-1 text-sm text-[var(--text-muted)]">
-            Digite ou leia o código de barras, ou pesquise
-            pelo nome.
+            Digite o código ou pesquise pelo nome do item.
           </p>
         </div>
       </div>
@@ -309,7 +337,7 @@ export const BuscarProdutoPdv = forwardRef<
                       </span>
 
                       <span>
-                        Estoque: {produto.estoqueAtual}
+                        Estoque: {produto.estoqueAtual} {formatarUnidadeMedida(produto.unidadeMedida)}
                       </span>
                     </div>
                   </div>
