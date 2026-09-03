@@ -14,3 +14,17 @@ export interface ApiResponsePaginada<T> extends ApiResponse<T[]> {
   temPaginaAnterior: boolean;
   temProximaPagina: boolean;
 }
+
+export interface ApiResponsePaginadaComResumo<T, TResumo>
+  extends ApiResponse<{
+    paginacao: {
+      itens: T[];
+      paginaAtual: number;
+      totalPaginas: number;
+      tamanhoPagina: number;
+      totalRegistros: number;
+      temPaginaAnterior: boolean;
+      temProximaPagina: boolean;
+    };
+    resumo: TResumo;
+  }> {}

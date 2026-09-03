@@ -2,9 +2,10 @@ import {
   BadgePercent,
   CircleHelp,
   Keyboard,
-  Search,
+  PackageSearch,
   UserRoundSearch,
   WalletCards,
+  X,
 } from "lucide-react";
 
 import { ModalBase } from "../../../components/ModalBase";
@@ -30,39 +31,38 @@ const atalhos: AtalhoAjuda[] = [
   },
   {
     tecla: "F2",
-    titulo: "Selecionar cliente",
-    descricao: "Abre a busca de clientes da venda.",
-    icon: UserRoundSearch,
-  },
-  {
-    tecla: "F3",
-    titulo: "Aplicar desconto",
-    descricao: "Abre o modal de desconto da venda.",
-    icon: BadgePercent,
+    titulo: "Buscar produto",
+    descricao:
+      "Posiciona o cursor no campo de busca de produtos.",
+    icon: PackageSearch,
   },
   {
     tecla: "F4",
+    titulo: "Aplicar desconto",
+    descricao:
+      "Abre o modal para aplicar ou alterar o desconto da venda.",
+    icon: BadgePercent,
+  },
+  {
+    tecla: "F5",
+    titulo: "Selecionar cliente",
+    descricao:
+      "Abre a busca de clientes para identificar o cliente da venda.",
+    icon: UserRoundSearch,
+  },
+  {
+    tecla: "F8",
+    titulo: "Remover item",
+    descricao:
+      "Remove o item atualmente selecionado na venda.",
+    icon: X,
+  },
+  {
+    tecla: "F10",
     titulo: "Pagamento",
-    descricao: "Abre as formas de pagamento.",
+    descricao:
+      "Abre as formas de pagamento para finalizar a venda.",
     icon: WalletCards,
-  },
-  {
-    tecla: "Q",
-    titulo: "Quantidade",
-    descricao: "Foca o campo de quantidade do primeiro item da venda para digitação rápida.",
-    icon: Keyboard,
-  },
-  {
-    tecla: "F6",
-    titulo: "Buscar produto",
-    descricao: "Posiciona o cursor no campo de busca de produtos.",
-    icon: Search,
-  },
-  {
-    tecla: "Esc",
-    titulo: "Fechar janela",
-    descricao: "Fecha o modal atualmente aberto.",
-    icon: Keyboard,
   },
 ];
 
@@ -129,7 +129,7 @@ export function AjudaAtalhosModal({
           />
 
           <p className="text-xs leading-5 text-[var(--text-muted)]">
-            Os atalhos de desconto e pagamento só ficam disponíveis
+            Os atalhos F4, F8 e F10 só ficam disponíveis
             quando a venda possui itens.
           </p>
         </div>

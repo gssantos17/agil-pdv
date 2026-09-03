@@ -43,19 +43,13 @@ export function useKeyboardShortcuts(
         );
 
       const atalho = shortcutsRef.current.find(
-        (item) => {
-          const codigoTecla = item.key.toLowerCase();
-          const teclaAtivada =
-            event.key.toLowerCase() === codigoTecla ||
-            event.code.toLowerCase() === codigoTecla;
-
-          return (
-            teclaAtivada &&
-            Boolean(item.ctrl) === (event.ctrlKey || event.metaKey) &&
-            Boolean(item.alt) === event.altKey &&
-            Boolean(item.shift) === event.shiftKey
-          );
-        }
+        (item) =>
+          event.key.toLowerCase() ===
+            item.key.toLowerCase() &&
+          Boolean(item.ctrl) ===
+            (event.ctrlKey || event.metaKey) &&
+          Boolean(item.alt) === event.altKey &&
+          Boolean(item.shift) === event.shiftKey
       );
 
       if (!atalho) {

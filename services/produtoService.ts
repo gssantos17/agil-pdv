@@ -14,6 +14,8 @@ import type {
   ProdutoPdv,
   ProdutosPaginados,
   SaidaEstoqueRequest,
+  ApiResponsePaginadaComResumo,
+  ProdutoResumo
 } from "../types";
 
 export const produtoService = {
@@ -42,29 +44,31 @@ export const produtoService = {
   async listar(
     params: ListarProdutosParams = {}
   ): Promise<ProdutosPaginados> {
-    const { data } = await api.get<ApiResponsePaginada<Produto>>(
-      "/Produtos",
-      {
-        params: {
-          Nome: params.nome,
-          CategoriaId: params.categoriaId,
-          Ativo: params.ativo,
-          Pagina: params.pagina,
-          Limite: params.limite,
-          OrdenarPor: params.ordenarPor,
-          Ascendente: params.ascendente,
-        },
-      }
-    );
+    const { data } = await api.get<
+      ApiResponsePaginadaComResumo<Produto, ProdutoResumo>
+    >("/Produtos", {
+      params: {
+        Nome: params.nome,
+        CategoriaId: params.categoriaId,
+        Ativo: params.ativo,
+        Pagina: params.pagina,
+        Limite: params.limite,
+        OrdenarPor: params.ordenarPor,
+        Ascendente: params.ascendente,
+      },
+    });
+
+    const { paginacao, resumo } = data.dados;
 
     return {
-      dados: data.dados,
-      paginaAtual: data.paginaAtual,
-      totalPaginas: data.totalPaginas,
-      tamanhoPagina: data.tamanhoPagina,
-      totalRegistros: data.totalRegistros,
-      temPaginaAnterior: data.temPaginaAnterior,
-      temProximaPagina: data.temProximaPagina,
+      dados: paginacao.itens,
+      paginaAtual: paginacao.paginaAtual,
+      totalPaginas: paginacao.totalPaginas,
+      tamanhoPagina: paginacao.tamanhoPagina,
+      totalRegistros: paginacao.totalRegistros,
+      temPaginaAnterior: paginacao.temPaginaAnterior,
+      temProximaPagina: paginacao.temProximaPagina,
+      resumo,
     };
   },
 

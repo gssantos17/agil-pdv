@@ -97,3 +97,20 @@ export interface SaidaEstoqueRequest {
   tipo: TipoMovimentacaoEstoque;
   observacao?: string | null;
 }
+
+export interface ProdutoResumo {
+  ativos: number;
+  estoqueBaixo: number;
+  valorEstoque: number;
+}
+
+export interface ProdutosPaginados {
+  dados: Produto[];
+  paginaAtual: number;
+  totalPaginas: number;
+  tamanhoPagina: number;
+  totalRegistros: number;
+  temPaginaAnterior: boolean;
+  temProximaPagina: boolean;
+  resumo: ProdutoResumo;
+}

@@ -167,7 +167,8 @@ export function PagamentoModal({
     (state) => state.obterTroco
   );
 
-  const valorInputRef = useRef<HTMLInputElement>(null);
+  const valorInputRef =
+    useRef<HTMLInputElement>(null);
 
   const [formaPagamento, setFormaPagamento] =
     useState<FormaPagamento>(
@@ -188,25 +189,24 @@ export function PagamentoModal({
   const totalPago = obterTotalPago();
   const troco = obterTroco();
 
-  const valorRestante = Math.max(
-    totalVenda - totalPago,
-    0
-  );
-
-  const pagamentoCompleto =
-    totalVenda > 0 && totalPago >= totalVenda;
-
   const pagamentoSelecionado = pagamentos.find(
     (pagamento) =>
       pagamento.formaPagamento === formaPagamento
   );
 
   const totalPagoSemPagamentoSelecionado =
-    totalPago - (pagamentoSelecionado?.valor ?? 0);
+    totalPago -
+    (pagamentoSelecionado?.valor ?? 0);
+
+  const valorRestante = Math.max(
+    totalVenda - totalPago,
+    0
+  );
 
   const valorRestanteSemPagamentoSelecionado =
     Math.max(
-      totalVenda - totalPagoSemPagamentoSelecionado,
+      totalVenda -
+        totalPagoSemPagamentoSelecionado,
       0
     );
 
@@ -224,49 +224,106 @@ export function PagamentoModal({
     formaPagamento !== FormaPagamento.Crediario ||
     Boolean(cliente);
 
-  const valorNaoUltrapassaRestante =
-    formaPagamento === FormaPagamento.Dinheiro ||
+  const valorPodeUltrapassarRestante =
+    valorEmDinheiro ||
     valorPagamentoNumero <=
       valorRestanteSemPagamentoSelecionado;
+
+  const totalComPagamentoAtual =
+    totalPagoSemPagamentoSelecionado +
+    valorPagamentoNumero;
 
   const pagamentoAtualCompletaVenda =
     totalVenda > 0 &&
     valorPagamentoValido &&
     crediarioValido &&
-    valorNaoUltrapassaRestante &&
-    totalPagoSemPagamentoSelecionado +
-      valorPagamentoNumero >=
-      totalVenda;
+    valorPodeUltrapassarRestante &&
+    totalComPagamentoAtual >= totalVenda;
+
+  const pagamentoJaCompleto =
+    totalVenda > 0 &&
+    totalPago >= totalVenda;
 
   const podeFinalizar =
-    pagamentoCompleto ||
+    pagamentoJaCompleto ||
     pagamentoAtualCompletaVenda;
 
   const formasJaUtilizadas = useMemo(
     () =>
       new Set(
         pagamentos.map(
-          (pagamento) => pagamento.formaPagamento
+          (pagamento) =>
+            pagamento.formaPagamento
         )
       ),
     [pagamentos]
   );
+
+  /*
+   * LOG PRINCIPAL
+   *
+   * Esse log mostra exatamente quais valores
+   * estão determinando o estado do botão.
+   */
+  console.log("PAGAMENTO MODAL", {
+    aberto,
+
+    totalVenda,
+    totalPago,
+    troco,
+    valorRestante,
+
+    formaPagamento,
+    valorPagamento,
+    valorPagamentoNumero,
+
+    pagamentoSelecionado,
+
+    totalPagoSemPagamentoSelecionado,
+    valorRestanteSemPagamentoSelecionado,
+
+    valorPagamentoValido,
+    valorEmDinheiro,
+    crediarioValido,
+    valorPodeUltrapassarRestante,
+
+    totalComPagamentoAtual,
+    pagamentoAtualCompletaVenda,
+    pagamentoJaCompleto,
+
+    podeFinalizar,
+
+    pagamentos,
+  });
 
   useEffect(() => {
     if (!aberto) {
       return;
     }
 
+    console.log(
+      "PAGAMENTO MODAL: abrindo modal",
+      {
+        totalVenda,
+        totalPago,
+        valorRestante,
+        pagamentos,
+      }
+    );
+
     setErro(null);
 
     const pagamentoAtual = pagamentos.find(
       (pagamento) =>
-        pagamento.formaPagamento === formaPagamento
+        pagamento.formaPagamento ===
+        formaPagamento
     );
 
     if (pagamentoAtual) {
       setValorPagamento(
-        formatarValorParaInput(pagamentoAtual.valor)
+        formatarValorParaInput(
+          pagamentoAtual.valor
+        )
       );
     } else {
       setValorPagamento(
@@ -284,18 +341,31 @@ export function PagamentoModal({
   }, [aberto]);
 
   function handleClose() {
+    console.log(
+      "PAGAMENTO MODAL: fechar"
+    );
+
     if (confirmando) {
       return;
     }
 
     setErro(null);
     setValorPagamento("");
+
     onClose();
   }
 
   function handleFormaPagamentoChange(
     novaFormaPagamento: FormaPagamento
   ) {
+    console.log(
+      "PAGAMENTO MODAL: alterando forma",
+      {
+        de: formaPagamento,
+        para: novaFormaPagamento,
+      }
+    );
+
     setFormaPagamento(novaFormaPagamento);
     setErro(null);
 
@@ -311,6 +381,10 @@ export function PagamentoModal({
           pagamentoExistente.valor
         )
       );
+
+      window.setTimeout(() => {
+        valorInputRef.current?.focus();
+      }, 50);
 
       return;
     }
@@ -329,6 +403,18 @@ export function PagamentoModal({
     | null {
     const valor =
       converterMoedaParaNumero(valorPagamento);
+
+    console.log(
+      "PAGAMENTO MODAL: obterPagamentoAtual",
+      {
+        formaPagamento,
+        valorPagamento,
+        valor,
+        totalVenda,
+        totalPago,
+        valorRestante,
+      }
+    );
 
     if (!Number.isFinite(valor) || valor <= 0) {
       setErro(
@@ -351,20 +437,26 @@ export function PagamentoModal({
 
     const pagamentoAtual = pagamentos.find(
       (pagamento) =>
-        pagamento.formaPagamento === formaPagamento
+        pagamento.formaPagamento ===
+        formaPagamento
     );
 
     const totalPagoSemPagamentoAtual =
-      totalPago - (pagamentoAtual?.valor ?? 0);
+      totalPago -
+      (pagamentoAtual?.valor ?? 0);
 
     const valorRestanteSemPagamentoAtual =
       Math.max(
-        totalVenda - totalPagoSemPagamentoAtual,
+        totalVenda -
+          totalPagoSemPagamentoAtual,
         0
       );
 
+    const podeUltrapassarRestante =
+      formaPagamento === FormaPagamento.Dinheiro;
+
     if (
-      !valorEmDinheiro &&
+      !podeUltrapassarRestante &&
       valor > valorRestanteSemPagamentoAtual
     ) {
       setErro(
@@ -385,9 +477,17 @@ export function PagamentoModal({
   ) {
     event.preventDefault();
 
+    console.log(
+      "PAGAMENTO MODAL: adicionar pagamento"
+    );
+
     const pagamento = obterPagamentoAtual();
 
     if (!pagamento) {
+      console.log(
+        "PAGAMENTO MODAL: pagamento inválido"
+      );
+
       return;
     }
 
@@ -398,14 +498,26 @@ export function PagamentoModal({
     );
 
     const totalPagoSemPagamentoAtual =
-      totalPago - (pagamentoExistente?.valor ?? 0);
+      totalPago -
+      (pagamentoExistente?.valor ?? 0);
 
     const novoTotalPago =
-      totalPagoSemPagamentoAtual + pagamento.valor;
+      totalPagoSemPagamentoAtual +
+      pagamento.valor;
 
     const novoValorRestante = Math.max(
       totalVenda - novoTotalPago,
       0
+    );
+
+    console.log(
+      "PAGAMENTO MODAL: novo pagamento",
+      {
+        pagamento,
+        totalPagoSemPagamentoAtual,
+        novoTotalPago,
+        novoValorRestante,
+      }
     );
 
     try {
@@ -414,9 +526,16 @@ export function PagamentoModal({
       setErro(null);
 
       setValorPagamento(
-        formatarValorParaInput(novoValorRestante)
+        formatarValorParaInput(
+          novoValorRestante
+        )
       );
     } catch (error) {
+      console.error(
+        "PAGAMENTO MODAL: erro ao adicionar",
+        error
+      );
+
       setErro(
         error instanceof Error
           ? error.message
@@ -428,6 +547,13 @@ export function PagamentoModal({
   function handleRemoverPagamento(
     formaPagamentoRemover: FormaPagamento
   ) {
+    console.log(
+      "PAGAMENTO MODAL: remover pagamento",
+      {
+        formaPagamentoRemover,
+      }
+    );
+
     removerPagamento(formaPagamentoRemover);
     setErro(null);
 
@@ -438,54 +564,60 @@ export function PagamentoModal({
     );
 
     const totalAposRemocao =
-      totalPago - (pagamentoRemovido?.valor ?? 0);
+      totalPago -
+      (pagamentoRemovido?.valor ?? 0);
 
     const restanteAposRemocao = Math.max(
       totalVenda - totalAposRemocao,
       0
     );
 
-    if (formaPagamento === formaPagamentoRemover) {
+    if (
+      formaPagamento ===
+      formaPagamentoRemover
+    ) {
       setValorPagamento(
-        formatarValorParaInput(restanteAposRemocao)
+        formatarValorParaInput(
+          restanteAposRemocao
+        )
       );
     }
   }
 
   async function handleConfirmar() {
-    if (confirmando) {
+    console.log(
+      "PAGAMENTO MODAL: CONFIRMAR",
+      {
+        confirmando,
+        podeFinalizar,
+        pagamentoJaCompleto,
+        pagamentoAtualCompletaVenda,
+        totalVenda,
+        totalPago,
+        valorPagamento,
+        valorPagamentoNumero,
+        pagamentos,
+      }
+    );
+
+    if (confirmando || !podeFinalizar) {
+      console.log(
+        "PAGAMENTO MODAL: confirmação bloqueada",
+        {
+          confirmando,
+          podeFinalizar,
+        }
+      );
+
       return;
     }
 
-    /*
-     * Se os pagamentos já adicionados ainda não
-     * completaram a venda, utiliza automaticamente
-     * o pagamento atualmente preenchido no formulário.
-     */
-    if (!pagamentoCompleto) {
+    if (!pagamentoJaCompleto) {
       const pagamento = obterPagamentoAtual();
 
       if (!pagamento) {
-        return;
-      }
-
-      const pagamentoExistente = pagamentos.find(
-        (item) =>
-          item.formaPagamento ===
-          pagamento.formaPagamento
-      );
-
-      const totalPagoSemPagamentoAtual =
-        totalPago -
-        (pagamentoExistente?.valor ?? 0);
-
-      const totalComPagamentoAtual =
-        totalPagoSemPagamentoAtual +
-        pagamento.valor;
-
-      if (totalComPagamentoAtual < totalVenda) {
-        setErro(
-          "O valor pago ainda é menor que o total da venda."
+        console.log(
+          "PAGAMENTO MODAL: sem pagamento atual"
         );
 
         return;
@@ -494,6 +626,11 @@ export function PagamentoModal({
       try {
         adicionarPagamento(pagamento);
       } catch (error) {
+        console.error(
+          "PAGAMENTO MODAL: erro ao adicionar pagamento na confirmação",
+          error
+        );
+
         setErro(
           error instanceof Error
             ? error.message
@@ -507,9 +644,22 @@ export function PagamentoModal({
     setErro(null);
     setConfirmando(true);
 
+    console.log(
+      "PAGAMENTO MODAL: chamando onConfirmar"
+    );
+
     try {
       await onConfirmar();
+
+      console.log(
+        "PAGAMENTO MODAL: onConfirmar concluído"
+      );
     } catch (error) {
+      console.error(
+        "PAGAMENTO MODAL: erro na finalização",
+        error
+      );
+
       setErro(
         error instanceof Error
           ? error.message
@@ -528,8 +678,8 @@ export function PagamentoModal({
       largura="lg"
       titulo="Pagamento da venda"
       descricao={
-        pagamentoCompleto
-          ? "Venda quitada. Confirme para concluir a operação."
+        pagamentoJaCompleto
+          ? "Pagamento completo. Confirme para concluir a operação."
           : "Informe uma ou mais formas de pagamento para fechar a venda."
       }
       icon={WalletCards}
@@ -562,9 +712,7 @@ export function PagamentoModal({
 
             {confirmando
               ? "Finalizando..."
-              : pagamentoCompleto
-                ? "Confirmar pagamento"
-                : "Finalizar venda"}
+              : "Finalizar venda"}
           </button>
         </>
       }
@@ -607,7 +755,9 @@ export function PagamentoModal({
                   : "text-[var(--text-muted)]",
               ].join(" ")}
             >
-              {troco > 0 ? "Troco" : "Restante"}
+              {troco > 0
+                ? "Troco"
+                : "Restante"}
             </p>
 
             <strong
@@ -619,7 +769,9 @@ export function PagamentoModal({
               ].join(" ")}
             >
               {formatadorMoeda.format(
-                troco > 0 ? troco : valorRestante
+                troco > 0
+                  ? troco
+                  : valorRestante
               )}
             </strong>
           </div>
@@ -651,17 +803,21 @@ export function PagamentoModal({
               disabled={confirmando}
               className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[var(--text-strong)] outline-none transition focus:border-[var(--border-strong)] focus:ring-4 focus:ring-slate-500/10 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {formasPagamento.map((forma) => (
-                <option
-                  key={forma.valor}
-                  value={forma.valor}
-                >
-                  {forma.descricao}
-                  {formasJaUtilizadas.has(forma.valor)
-                    ? " — já adicionada"
-                    : ""}
-                </option>
-              ))}
+              {formasPagamento.map(
+                (forma) => (
+                  <option
+                    key={forma.valor}
+                    value={forma.valor}
+                  >
+                    {forma.descricao}
+                    {formasJaUtilizadas.has(
+                      forma.valor
+                    )
+                      ? " — já adicionada"
+                      : ""}
+                  </option>
+                )
+              )}
             </select>
           </div>
 
@@ -702,7 +858,9 @@ export function PagamentoModal({
           >
             <Plus size={17} />
 
-            {formasJaUtilizadas.has(formaPagamento)
+            {formasJaUtilizadas.has(
+              formaPagamento
+            )
               ? "Atualizar pagamento"
               : "Adicionar pagamento"}
           </button>
@@ -717,61 +875,65 @@ export function PagamentoModal({
             </div>
 
             <div className="divide-y divide-[var(--border)]">
-              {pagamentos.map((pagamento) => {
-                const Icon =
-                  obterIconeFormaPagamento(
-                    pagamento.formaPagamento
-                  );
+              {pagamentos.map(
+                (pagamento) => {
+                  const Icon =
+                    obterIconeFormaPagamento(
+                      pagamento.formaPagamento
+                    );
 
-                return (
-                  <div
-                    key={pagamento.formaPagamento}
-                    className="flex items-center justify-between gap-4 px-4 py-3"
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-secondary)] text-[var(--text-strong)]">
-                        <Icon size={18} />
+                  return (
+                    <div
+                      key={
+                        pagamento.formaPagamento
+                      }
+                      className="flex items-center justify-between gap-4 px-4 py-3"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-secondary)] text-[var(--text-strong)]">
+                          <Icon size={18} />
+                        </div>
+
+                        <div className="min-w-0">
+                          <strong className="block truncate text-sm font-semibold text-[var(--text-strong)]">
+                            {obterDescricaoFormaPagamento(
+                              pagamento.formaPagamento
+                            )}
+                          </strong>
+
+                          <span className="mt-1 block text-xs text-[var(--text-muted)]">
+                            Pagamento informado
+                          </span>
+                        </div>
                       </div>
 
-                      <div className="min-w-0">
-                        <strong className="block truncate text-sm font-semibold text-[var(--text-strong)]">
-                          {obterDescricaoFormaPagamento(
-                            pagamento.formaPagamento
+                      <div className="flex shrink-0 items-center gap-3">
+                        <strong className="text-sm font-semibold text-[var(--text-strong)]">
+                          {formatadorMoeda.format(
+                            pagamento.valor
                           )}
                         </strong>
 
-                        <span className="mt-1 block text-xs text-[var(--text-muted)]">
-                          Pagamento informado
-                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleRemoverPagamento(
+                              pagamento.formaPagamento
+                            )
+                          }
+                          disabled={confirmando}
+                          aria-label={`Remover pagamento em ${obterDescricaoFormaPagamento(
+                            pagamento.formaPagamento
+                          )}`}
+                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-red-950/30 dark:hover:text-red-400"
+                        >
+                          <Trash2 size={16} />
+                        </button>
                       </div>
                     </div>
-
-                    <div className="flex shrink-0 items-center gap-3">
-                      <strong className="text-sm font-semibold text-[var(--text-strong)]">
-                        {formatadorMoeda.format(
-                          pagamento.valor
-                        )}
-                      </strong>
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleRemoverPagamento(
-                            pagamento.formaPagamento
-                          )
-                        }
-                        disabled={confirmando}
-                        aria-label={`Remover pagamento em ${obterDescricaoFormaPagamento(
-                          pagamento.formaPagamento
-                        )}`}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-red-950/30 dark:hover:text-red-400"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                }
+              )}
             </div>
           </div>
         )}

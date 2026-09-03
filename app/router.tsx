@@ -95,6 +95,15 @@ export function AppRouter() {
       </Route>
 
       <Route
+        path="/pdv/tela"
+        element={
+          autenticado
+            ? <PdvPage />
+            : <Navigate to="/login" replace />
+        }
+      />
+
+      <Route
         path="*"
         element={<Navigate to="/" replace />}
       />

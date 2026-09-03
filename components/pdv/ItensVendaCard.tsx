@@ -1,9 +1,20 @@
 import {
-  ShoppingCart,
-  Trash2,
-} from "lucide-react";
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useState,
+} from "react";
+
+import { Trash2 } from "lucide-react";
+
+import {
+  WeightInput,
+  converterPesoParaNumero,
+} from "../../components/WeightInput";
 
 import type { ItemPdv } from "../../feature/pdv/store/pdv-store";
+
+import { UnidadeMedida } from "../../types";
 
 interface ItensVendaCardProps {
   itens: ItemPdv[];
@@ -16,49 +27,51 @@ interface ItensVendaCardProps {
   onRemoverProduto: (produtoId: number) => void;
 }
 
+export interface ItensVendaCardRef {
+  removerSelecionado: () => void;
+}
+
 const formatadorMoeda = new Intl.NumberFormat("pt-BR", {
   style: "currency",
   currency: "BRL",
 });
 
-function formatarUnidadeMedida(
-  unidade: number
-): string {
+function formatarUnidadeMedida(unidade: number): string {
   switch (unidade) {
-    case 0:
+    case UnidadeMedida.UN:
       return "un";
-    case 1:
+    case UnidadeMedida.KG:
       return "kg";
-    case 2:
+    case UnidadeMedida.G:
       return "g";
-    case 3:
+    case UnidadeMedida.CX:
       return "cx";
-    case 4:
+    case UnidadeMedida.FD:
       return "fd";
-    case 5:
+    case UnidadeMedida.LT:
       return "lt";
-    case 6:
+    case UnidadeMedida.ML:
       return "ml";
-    case 7:
+    case UnidadeMedida.M:
       return "m";
-    case 8:
+    case UnidadeMedida.M2:
       return "m²";
-    case 9:
+    case UnidadeMedida.PCT:
       return "pct";
     default:
       return "un";
   }
 }
 
-function formatarQuantidadeParaInput(
+function formatarQuantidade(
   quantidade: number,
   unidade: number
 ): string {
-  if (unidade === 1) {
+  if (unidade === UnidadeMedida.KG) {
     return quantidade.toFixed(3).replace(".", ",");
   }
 
-  if (unidade === 2) {
+  if (unidade === UnidadeMedida.G) {
     return String(Math.round(quantidade));
   }
 
@@ -67,230 +80,343 @@ function formatarQuantidadeParaInput(
     : quantidade.toFixed(2).replace(".", ",");
 }
 
-function normalizarQuantidadeDigitada(
-  valor: string,
-  unidade: number
-): number {
-  const valorNormalizado = valor
+function normalizarQuantidadeDigitada(valor: string): number {
+  const normalizado = valor
     .replace(/\s+/g, "")
     .replace(",", ".")
     .trim();
 
-  if (!valorNormalizado) {
+  if (!normalizado) {
     return 0;
   }
 
-  const numero = Number(valorNormalizado);
+  const numero = Number(normalizado);
 
   if (Number.isNaN(numero)) {
     return 0;
   }
 
-  if (unidade === 1) {
-    const jaTemDecimal =
-      valorNormalizado.includes(".");
-
-    if (jaTemDecimal) {
-      return Number(numero.toFixed(3));
-    }
-
-    return Number((numero / 1000).toFixed(3));
-  }
-
   return Number(numero.toFixed(2));
 }
 
-function obterPassoQuantidade(unidade: number): number {
-  return unidade === 1 ? 0.001 : 1;
-}
+export const ItensVendaCard = forwardRef<
+  ItensVendaCardRef,
+  ItensVendaCardProps
+>(function ItensVendaCard(
+  {
+    itens,
+    onAlterarQuantidade,
+    onRemoverProduto,
+  },
+  ref
+) {
+  const [
+    quantidadesEmEdicao,
+    setQuantidadesEmEdicao,
+  ] = useState<Record<number, string>>({});
 
-export function ItensVendaCard({
-  itens,
-  onAlterarQuantidade,
-  onRemoverProduto,
-}: ItensVendaCardProps) {
-  const quantidadeTotalItens = itens.reduce(
-    (total, item) => total + item.quantidade,
-    0
+  const [
+    produtoSelecionadoId,
+    setProdutoSelecionadoId,
+  ] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (itens.length === 0) {
+      setProdutoSelecionadoId(null);
+      return;
+    }
+
+    setProdutoSelecionadoId((selecionado) => {
+      const aindaExiste = itens.some(
+        (item) => item.produtoId === selecionado
+      );
+
+      return aindaExiste
+        ? selecionado
+        : itens[itens.length - 1].produtoId;
+    });
+  }, [itens]);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      removerSelecionado() {
+        if (produtoSelecionadoId === null) {
+          return;
+        }
+
+        const item = itens.find(
+          (item) => item.produtoId === produtoSelecionadoId
+        );
+
+        if (item) {
+          onRemoverProduto(item.produtoId);
+        }
+      },
+    }),
+    [
+      itens,
+      onRemoverProduto,
+      produtoSelecionadoId,
+    ]
   );
 
+  function selecionarProduto(produtoId: number) {
+    setProdutoSelecionadoId(produtoId);
+  }
+
+  function iniciarEdicaoQuantidade(
+    produtoId: number,
+    quantidade: number,
+    unidade: number
+  ) {
+    selecionarProduto(produtoId);
+
+    setQuantidadesEmEdicao((estado) => ({
+      ...estado,
+      [produtoId]: formatarQuantidade(
+        quantidade,
+        unidade
+      ),
+    }));
+  }
+
+  function atualizarTextoQuantidade(
+    produtoId: number,
+    valor: string
+  ) {
+    setQuantidadesEmEdicao((estado) => ({
+      ...estado,
+      [produtoId]: valor,
+    }));
+  }
+
+  function limparQuantidadeEmEdicao(
+    produtoId: number
+  ) {
+    setQuantidadesEmEdicao((estado) => {
+      const novoEstado = { ...estado };
+
+      delete novoEstado[produtoId];
+
+      return novoEstado;
+    });
+  }
+
+  function finalizarEdicaoQuantidade(
+    produto: ItemPdv
+  ) {
+    const valor =
+      quantidadesEmEdicao[produto.produtoId];
+
+    if (!valor?.trim()) {
+      limparQuantidadeEmEdicao(
+        produto.produtoId
+      );
+      return;
+    }
+
+    const quantidade =
+      produto.unidadeMedida === UnidadeMedida.KG
+        ? converterPesoParaNumero(valor)
+        : normalizarQuantidadeDigitada(valor);
+
+    if (quantidade <= 0) {
+      limparQuantidadeEmEdicao(
+        produto.produtoId
+      );
+      return;
+    }
+
+    onAlterarQuantidade(
+      produto.produtoId,
+      quantidade
+    );
+
+    limparQuantidadeEmEdicao(
+      produto.produtoId
+    );
+  }
+
   return (
-    <section className="min-h-[420px] rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-sm)]">
-      <div className="flex items-center justify-between gap-4 border-b border-[var(--border)] pb-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--surface-secondary)] text-[var(--text-strong)]">
-            <ShoppingCart size={20} />
-          </div>
-
-          <div>
-            <h2 className="text-base font-semibold text-[var(--text-strong)]">
-              Itens da venda
-            </h2>
-
-            <p className="mt-1 text-sm text-[var(--text-muted)]">
-              {itens.length === 0
-                ? "Nenhum produto adicionado."
-                : `${itens.length} produto${
-                    itens.length === 1 ? "" : "s"
-                  } diferente${
-                    itens.length === 1 ? "" : "s"
-                  }.`}
-            </p>
-          </div>
-        </div>
-
-        {itens.length > 0 && (
-          <span className="rounded-full bg-[var(--surface-secondary)] px-3 py-1 text-xs font-semibold text-[var(--text-muted)]">
-            {quantidadeTotalItens} unidade
-            {quantidadeTotalItens === 1 ? "" : "s"}
-          </span>
-        )}
+    <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)]">
+      <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_100px_100px_100px_40px] gap-4 border-b border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-3 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+        <span>Produto</span>
+        <span className="text-center">Qtd.</span>
+        <span className="text-right">Unit.</span>
+        <span className="text-right">Total</span>
+        <span />
       </div>
 
       {itens.length === 0 ? (
-        <div className="flex min-h-72 items-center justify-center rounded-lg border border-dashed border-[var(--border)] bg-[var(--surface-secondary)]/40 p-6 text-center">
+        <div className="flex flex-1 items-center justify-center p-6 text-center">
           <div>
-            <ShoppingCart
-              size={28}
-              className="mx-auto text-[var(--text-muted)]"
-            />
-
-            <p className="mt-3 text-sm font-semibold text-[var(--text-strong)]">
+            <p className="text-sm font-semibold text-[var(--text-strong)]">
               Nenhum produto adicionado
             </p>
 
             <p className="mt-1 text-sm text-[var(--text-muted)]">
-              Pesquise pelo código de barras ou nome para
-              começar.
+              Pesquise pelo código de barras ou nome
+              para começar.
             </p>
           </div>
         </div>
       ) : (
-        <div className="mt-4 overflow-hidden rounded-lg border border-[var(--border)]">
-          <div className="hidden grid-cols-[minmax(0,1fr)_130px_120px_44px] gap-4 border-b border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-3 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)] md:grid">
-            <span>Produto</span>
-
-            <span className="text-center">
-              Quantidade
-            </span>
-
-            <span className="text-right">
-              Total
-            </span>
-
-            <span />
-          </div>
-
+        <div className="min-h-0 flex-1 overflow-y-auto">
           <div className="divide-y divide-[var(--border)]">
             {itens.map((item) => {
               const totalItem =
-                item.precoUnitario * item.quantidade;
-
-              const atingiuEstoque =
-                item.quantidade >=
-                item.estoqueDisponivel;
-
-              const estoqueCritico =
-                item.estoqueDisponivel <= 5;
+                item.precoUnitario *
+                item.quantidade;
 
               const unidade =
                 formatarUnidadeMedida(
                   item.unidadeMedida
                 );
 
-              const passoQuantidade =
-                obterPassoQuantidade(
-                  item.unidadeMedida
-                );
+              const quantidadeEmEdicao =
+                quantidadesEmEdicao[
+                  item.produtoId
+                ];
+
+              const selecionado =
+                item.produtoId ===
+                produtoSelecionadoId;
 
               return (
                 <div
                   key={item.produtoId}
+                  onClick={() =>
+                    selecionarProduto(
+                      item.produtoId
+                    )
+                  }
                   className={[
-                    "grid gap-4 px-4 py-4 md:grid-cols-[minmax(0,1fr)_150px_120px_44px] md:items-center",
-                    atingiuEstoque
-                      ? "bg-amber-50/50 dark:bg-amber-950/10"
+                    "grid cursor-pointer grid-cols-[minmax(0,1fr)_100px_100px_100px_40px] items-center gap-4 px-4 py-3",
+                    "transition-colors hover:bg-[var(--surface-secondary)]",
+                    selecionado
+                      ? "bg-[var(--surface-secondary)] ring-2 ring-inset ring-[var(--border-strong)]"
                       : "",
                   ].join(" ")}
                 >
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <strong className="block truncate text-sm font-semibold text-[var(--text-strong)]">
-                        {item.nome}
-                      </strong>
-
-                      <span
-                        className={[
-                          "rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
-                          estoqueCritico
-                            ? "bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300"
-                            : "bg-[var(--surface-secondary)] text-[var(--text-muted)]",
-                        ].join(" ")}
-                      >
-                        {estoqueCritico
-                          ? "Estoque baixo"
-                          : "Disponível"}
-                      </span>
-                    </div>
-
-                    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--text-muted)]">
-                      <span>
-                        {item.codigoBarras ??
-                          "Sem código de barras"}
-                      </span>
-
-                      <span>
-                        Unitário:{" "}
-                        {formatadorMoeda.format(
-                          item.precoUnitario
-                        )}
-                      </span>
-
-                      <span>
-                        Estoque:{" "}
-                        {item.estoqueDisponivel} {unidade}
-                      </span>
-                    </div>
+                    <strong className="block truncate text-sm font-semibold text-[var(--text-strong)]">
+                      {item.nome}
+                    </strong>
                   </div>
 
-                  <div className="flex items-center justify-start md:justify-center">
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      min={0}
-                      step={passoQuantidade}
-                      value={formatarQuantidadeParaInput(
-                        item.quantidade,
-                        item.unidadeMedida
-                      )}
-                      data-quantity-input="true"
-                      onChange={(event) => {
-                        const valorDigitado =
-                          normalizarQuantidadeDigitada(
-                            event.target.value,
+                  <div
+                    className="flex justify-center"
+                    onClick={(event) =>
+                      event.stopPropagation()
+                    }
+                  >
+                    {item.unidadeMedida ===
+                    UnidadeMedida.KG ? (
+                      <WeightInput
+                        value={
+                          quantidadeEmEdicao ??
+                          formatarQuantidade(
+                            item.quantidade,
                             item.unidadeMedida
-                          );
-
-                        onAlterarQuantidade(
-                          item.produtoId,
-                          valorDigitado
-                        );
-                      }}
-                      aria-label={`Quantidade de ${item.nome}`}
-                      title={`Quantidade de ${item.nome}`}
-                      className="w-28 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-center text-sm font-semibold text-[var(--text-strong)] outline-none transition focus:border-[var(--border-strong)] focus:ring-4 focus:ring-slate-500/10"
-                    />
+                          )
+                        }
+                        onChange={(valor) =>
+                          atualizarTextoQuantidade(
+                            item.produtoId,
+                            valor
+                          )
+                        }
+                        onFocus={() =>
+                          iniciarEdicaoQuantidade(
+                            item.produtoId,
+                            item.quantidade,
+                            item.unidadeMedida
+                          )
+                        }
+                        onBlur={() =>
+                          finalizarEdicaoQuantidade(
+                            item
+                          )
+                        }
+                        onKeyDown={(event) => {
+                          if (
+                            event.key === "Enter"
+                          ) {
+                            event.currentTarget.blur();
+                          }
+                        }}
+                        data-quantity-input="true"
+                        aria-label={`Quantidade de ${item.nome}`}
+                      />
+                    ) : (
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={
+                          quantidadeEmEdicao ??
+                          formatarQuantidade(
+                            item.quantidade,
+                            item.unidadeMedida
+                          )
+                        }
+                        data-quantity-input="true"
+                        onFocus={() =>
+                          iniciarEdicaoQuantidade(
+                            item.produtoId,
+                            item.quantidade,
+                            item.unidadeMedida
+                          )
+                        }
+                        onChange={(event) =>
+                          atualizarTextoQuantidade(
+                            item.produtoId,
+                            event.target.value
+                          )
+                        }
+                        onBlur={() =>
+                          finalizarEdicaoQuantidade(
+                            item
+                          )
+                        }
+                        onKeyDown={(event) => {
+                          if (
+                            event.key === "Enter"
+                          ) {
+                            event.currentTarget.blur();
+                          }
+                        }}
+                        aria-label={`Quantidade de ${item.nome}`}
+                        className="w-20 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-2 text-center text-sm font-semibold text-[var(--text-strong)] outline-none focus:border-[var(--border-strong)] focus:ring-4 focus:ring-slate-500/10"
+                      />
+                    )}
                   </div>
 
-                  <strong className="text-left text-sm font-semibold text-[var(--text-strong)] md:text-right">
-                    {formatadorMoeda.format(totalItem)}
+                  <span className="text-right text-sm text-[var(--text-muted)]">
+                    {formatadorMoeda.format(
+                      item.precoUnitario
+                    )}
+                  </span>
+
+                  <strong className="text-right text-sm font-semibold text-[var(--text-strong)]">
+                    {formatadorMoeda.format(
+                      totalItem
+                    )}
                   </strong>
 
                   <button
                     type="button"
-                    onClick={() =>
-                      onRemoverProduto(item.produtoId)
-                    }
+                    onClick={(event) => {
+                      event.stopPropagation();
+
+                      selecionarProduto(
+                        item.produtoId
+                      );
+
+                      onRemoverProduto(
+                        item.produtoId
+                      );
+                    }}
                     aria-label={`Remover ${item.nome} da venda`}
                     title="Remover produto"
                     className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-muted)] transition hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 dark:hover:text-red-400"
@@ -305,4 +431,4 @@ export function ItensVendaCard({
       )}
     </section>
   );
-}
+});

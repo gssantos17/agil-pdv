@@ -28,7 +28,10 @@ import { NovoProdutoModal } from "../feature/produto/components/NovoProdutoModal
 
 import { produtoService } from "../services/produtoService";
 
-import type { Produto } from "../types";
+import type {
+  Produto,
+  ProdutoResumo,
+} from "../types";
 
 const ITENS_POR_PAGINA = 10;
 
@@ -61,6 +64,12 @@ export function ProdutosPage() {
 
   const [totalRegistros, setTotalRegistros] =
     useState(0);
+
+  const [resumo, setResumo] = useState<ProdutoResumo>({
+    ativos: 0,
+    estoqueBaixo: 0,
+    valorEstoque: 0,
+  });
 
   const [modalNovoProdutoAberto, setModalNovoProdutoAberto] =
     useState(false);
@@ -101,6 +110,7 @@ export function ProdutosPage() {
 
         setProdutos(resultado.dados);
         setTotalRegistros(resultado.totalRegistros);
+        setResumo(resultado.resumo);
       } catch (error) {
         console.error(
           "Erro ao carregar produtos:",
@@ -113,6 +123,11 @@ export function ProdutosPage() {
 
         setProdutos([]);
         setTotalRegistros(0);
+        setResumo({
+          ativos: 0,
+          estoqueBaixo: 0,
+          valorEstoque: 0,
+        });
       } finally {
         setLoading(false);
       }
@@ -120,29 +135,6 @@ export function ProdutosPage() {
 
     void carregarProdutos();
   }, [busca, categoriaId, statusFiltro, paginaAtual]);
-
-  const resumo = useMemo(() => {
-    const ativos = produtos.filter(
-      (produto) => produto.ativo
-    ).length;
-
-    const estoqueBaixo = produtos.filter(
-      (produto) =>
-        produto.estoqueAtual <= produto.estoqueMinimo
-    ).length;
-
-    const valorEstoque = produtos.reduce(
-      (total, produto) =>
-        total + produto.precoCusto * produto.estoqueAtual,
-      0
-    );
-
-    return {
-      ativos,
-      estoqueBaixo,
-      valorEstoque,
-    };
-  }, [produtos]);
 
   const categoriasOpcoes = useMemo(
     () => [
@@ -170,18 +162,24 @@ export function ProdutosPage() {
   function handleProdutoAtualizado(produtoAtualizado: Produto) {
     setProdutos((itensAtuais) =>
       itensAtuais.map((produto) =>
-        produto.id === produtoAtualizado.id ? produtoAtualizado : produto
+        produto.id === produtoAtualizado.id
+          ? produtoAtualizado
+          : produto
       )
     );
+
     setProdutoSelecionado(null);
   }
 
   function handleEstoqueAtualizado(produtoAtualizado: Produto) {
     setProdutos((itensAtuais) =>
       itensAtuais.map((produto) =>
-        produto.id === produtoAtualizado.id ? produtoAtualizado : produto
+        produto.id === produtoAtualizado.id
+          ? produtoAtualizado
+          : produto
       )
     );
+
     setProdutoEstoqueSelecionado(null);
   }
 
@@ -197,23 +195,36 @@ export function ProdutosPage() {
       return;
     }
 
-    const { produto, novoStatus } = produtoStatusSelecionado;
+    const { produto, novoStatus } =
+      produtoStatusSelecionado;
 
     try {
-      await produtoService.alterarStatus(produto.id, { ativo: novoStatus });
+      await produtoService.alterarStatus(
+        produto.id,
+        { ativo: novoStatus }
+      );
 
       setProdutos((itensAtuais) =>
         itensAtuais.map((item) =>
-          item.id === produto.id ? { ...item, ativo: novoStatus } : item
+          item.id === produto.id
+            ? { ...item, ativo: novoStatus }
+            : item
         )
       );
 
       setProdutoStatusSelecionado(null);
+
       toast.success(
-        novoStatus ? "Produto ativado com sucesso." : "Produto inativado com sucesso."
+        novoStatus
+          ? "Produto ativado com sucesso."
+          : "Produto inativado com sucesso."
       );
     } catch (error) {
-      console.error("Erro ao alterar status do produto:", error);
+      console.error(
+        "Erro ao alterar status do produto:",
+        error
+      );
+
       toast.error(
         error instanceof Error && error.message
           ? error.message
@@ -246,7 +257,9 @@ export function ProdutosPage() {
     },
     {
       label: "Valor em estoque",
-      value: formatadorMoeda.format(resumo.valorEstoque),
+      value: formatadorMoeda.format(
+        resumo.valorEstoque
+      ),
       hint: "Custo estimado",
       icon: DollarSign,
       tone: "sky" as const,
@@ -304,6 +317,7 @@ export function ProdutosPage() {
               | "ativos"
               | "inativos"
           );
+
           setPaginaAtual(1);
         }}
         className="rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-3 py-2.5 text-sm text-[var(--text-strong)] transition focus:border-[var(--border-strong)] focus:ring-4 focus:ring-slate-500/10"
@@ -347,7 +361,9 @@ export function ProdutosPage() {
       primaryAction={
         <button
           type="button"
-          onClick={() => setModalNovoProdutoAberto(true)}
+          onClick={() =>
+            setModalNovoProdutoAberto(true)
+          }
           className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-600 dark:bg-slate-200 dark:text-slate-900 dark:hover:bg-slate-100"
         >
           <Plus size={17} />
@@ -370,20 +386,27 @@ export function ProdutosPage() {
               <th className="px-4 py-3 font-medium">
                 Produto
               </th>
+
               <th className="px-4 py-3 font-medium">
                 Categoria
               </th>
+
               <th className="px-4 py-3 font-medium">
                 Preço
               </th>
+
               <th className="px-4 py-3 font-medium">
                 Estoque
               </th>
+
               <th className="px-4 py-3 font-medium">
                 Status
               </th>
+
               <th className="px-4 py-3 text-center font-medium">
-                <span className="inline-flex w-full justify-center">Ações</span>
+                <span className="inline-flex w-full justify-center">
+                  Ações
+                </span>
               </th>
             </tr>
           </thead>
@@ -396,7 +419,8 @@ export function ProdutosPage() {
                   "border-t border-[var(--border)] align-middle transition hover:bg-[var(--surface-secondary)]/70",
                   !produto.ativo
                     ? "border-l-2 border-l-red-300"
-                    : produto.estoqueAtual <= produto.estoqueMinimo
+                    : produto.estoqueAtual <=
+                        produto.estoqueMinimo
                       ? "border-l-2 border-l-amber-300"
                       : "",
                 ].join(" ")}
@@ -416,7 +440,8 @@ export function ProdutosPage() {
                     </div>
 
                     <span className="mt-1 block text-xs text-[var(--text-muted)]">
-                      {produto.codigoBarras ?? "Sem código de barras"}
+                      {produto.codigoBarras ??
+                        "Sem código de barras"}
                     </span>
                   </div>
                 </td>
@@ -426,7 +451,9 @@ export function ProdutosPage() {
                 </td>
 
                 <td className="px-4 py-4 text-sm font-medium text-[var(--text-strong)]">
-                  {formatadorMoeda.format(produto.precoVenda)}
+                  {formatadorMoeda.format(
+                    produto.precoVenda
+                  )}
                 </td>
 
                 <td className="px-4 py-4 text-sm text-[var(--text)]">
@@ -434,7 +461,8 @@ export function ProdutosPage() {
                     <Warehouse
                       size={15}
                       className={
-                        produto.estoqueAtual <= produto.estoqueMinimo
+                        produto.estoqueAtual <=
+                        produto.estoqueMinimo
                           ? "text-amber-400"
                           : "text-emerald-400"
                       }
@@ -442,7 +470,8 @@ export function ProdutosPage() {
 
                     <span
                       className={
-                        produto.estoqueAtual <= produto.estoqueMinimo
+                        produto.estoqueAtual <=
+                        produto.estoqueMinimo
                           ? "font-semibold text-amber-700 dark:text-amber-300"
                           : ""
                       }
@@ -450,7 +479,8 @@ export function ProdutosPage() {
                       {produto.estoqueAtual} un.
                     </span>
 
-                    {produto.estoqueAtual <= produto.estoqueMinimo && (
+                    {produto.estoqueAtual <=
+                      produto.estoqueMinimo && (
                       <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700 dark:bg-amber-950/30 dark:text-amber-300">
                         Baixo
                       </span>
@@ -467,7 +497,9 @@ export function ProdutosPage() {
                         : "bg-red-50 text-red-700 dark:bg-red-950/30 dark:text-red-300",
                     ].join(" ")}
                   >
-                    {produto.ativo ? "Ativo" : "Inativo"}
+                    {produto.ativo
+                      ? "Ativo"
+                      : "Inativo"}
                   </span>
                 </td>
 
@@ -475,7 +507,9 @@ export function ProdutosPage() {
                   <div className="flex justify-center gap-2">
                     <button
                       type="button"
-                      onClick={() => setProdutoSelecionado(produto)}
+                      onClick={() =>
+                        setProdutoSelecionado(produto)
+                      }
                       className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface)]"
                     >
                       <PencilLine size={12} />
@@ -484,16 +518,32 @@ export function ProdutosPage() {
 
                     <button
                       type="button"
-                      onClick={() => abrirConfirmacaoStatus(produto)}
+                      onClick={() =>
+                        abrirConfirmacaoStatus(produto)
+                      }
                       className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface)]"
                     >
-                      <PowerOff size={12} className={produto.ativo ? "rotate-180" : ""} />
-                      {produto.ativo ? "Inativar" : "Ativar"}
+                      <PowerOff
+                        size={12}
+                        className={
+                          produto.ativo
+                            ? "rotate-180"
+                            : ""
+                        }
+                      />
+
+                      {produto.ativo
+                        ? "Inativar"
+                        : "Ativar"}
                     </button>
 
                     <button
                       type="button"
-                      onClick={() => setProdutoEstoqueSelecionado(produto)}
+                      onClick={() =>
+                        setProdutoEstoqueSelecionado(
+                          produto
+                        )
+                      }
                       className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface)]"
                     >
                       <Warehouse size={12} />
@@ -509,24 +559,40 @@ export function ProdutosPage() {
 
       <NovoProdutoModal
         aberto={modalNovoProdutoAberto}
-        onClose={() => setModalNovoProdutoAberto(false)}
+        onClose={() =>
+          setModalNovoProdutoAberto(false)
+        }
         categorias={categorias}
-        onProdutoCadastrado={handleProdutoCadastrado}
+        onProdutoCadastrado={
+          handleProdutoCadastrado
+        }
       />
 
       <EditarProdutoModal
         aberto={produtoSelecionado !== null}
         produto={produtoSelecionado}
-        onClose={() => setProdutoSelecionado(null)}
+        onClose={() =>
+          setProdutoSelecionado(null)
+        }
         categorias={categorias}
-        onProdutoAtualizado={handleProdutoAtualizado}
+        onProdutoAtualizado={
+          handleProdutoAtualizado
+        }
       />
 
       <ModalBase
-        aberto={produtoStatusSelecionado !== null}
-        onClose={() => setProdutoStatusSelecionado(null)}
+        aberto={
+          produtoStatusSelecionado !== null
+        }
+        onClose={() =>
+          setProdutoStatusSelecionado(null)
+        }
         largura="sm"
-        titulo={produtoStatusSelecionado?.novoStatus ? "Ativar produto" : "Desativar produto"}
+        titulo={
+          produtoStatusSelecionado?.novoStatus
+            ? "Ativar produto"
+            : "Desativar produto"
+        }
         descricao={
           produtoStatusSelecionado?.novoStatus
             ? "Disponibilize este produto novamente para venda."
@@ -537,7 +603,9 @@ export function ProdutosPage() {
           <>
             <button
               type="button"
-              onClick={() => setProdutoStatusSelecionado(null)}
+              onClick={() =>
+                setProdutoStatusSelecionado(null)
+              }
               className="rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold text-[var(--text)] transition hover:bg-[var(--surface-secondary)] hover:text-[var(--text-strong)]"
             >
               Cancelar
@@ -545,7 +613,9 @@ export function ProdutosPage() {
 
             <button
               type="button"
-              onClick={() => void confirmarStatusProduto()}
+              onClick={() =>
+                void confirmarStatusProduto()
+              }
               className="rounded-lg bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-slate-200 dark:text-slate-900 dark:hover:bg-white"
             >
               Confirmar
@@ -557,8 +627,12 @@ export function ProdutosPage() {
           <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] p-4">
             <p className="text-sm text-[var(--text)]">
               Você está alterando o produto
+
               <span className="ml-1 font-semibold text-[var(--text-strong)]">
-                {produtoStatusSelecionado?.produto.nome}
+                {
+                  produtoStatusSelecionado
+                    ?.produto.nome
+                }
               </span>
             </p>
           </div>
@@ -568,15 +642,22 @@ export function ProdutosPage() {
               <div className="mb-2 text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
                 Status atual
               </div>
+
               <span
                 className={[
                   "inline-flex rounded-full px-2.5 py-1 text-xs font-semibold",
-                  produtoStatusSelecionado?.produto.ativo
+                  produtoStatusSelecionado
+                    ?.produto.ativo
                     ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300"
                     : "bg-red-50 text-red-700 dark:bg-red-950/30 dark:text-red-300",
                 ].join(" ")}
               >
-                {produtoStatusSelecionado?.produto.ativo ? "Ativo" : "Inativo"}
+                {
+                  produtoStatusSelecionado
+                    ?.produto.ativo
+                    ? "Ativo"
+                    : "Inativo"
+                }
               </span>
             </div>
 
@@ -584,15 +665,22 @@ export function ProdutosPage() {
               <div className="mb-2 text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
                 Próximo status
               </div>
+
               <span
                 className={[
                   "inline-flex rounded-full px-2.5 py-1 text-xs font-semibold",
-                  produtoStatusSelecionado?.novoStatus
+                  produtoStatusSelecionado
+                    ?.novoStatus
                     ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300"
                     : "bg-red-50 text-red-700 dark:bg-red-950/30 dark:text-red-300",
                 ].join(" ")}
               >
-                {produtoStatusSelecionado?.novoStatus ? "Ativo" : "Inativo"}
+                {
+                  produtoStatusSelecionado
+                    ?.novoStatus
+                    ? "Ativo"
+                    : "Inativo"
+                }
               </span>
             </div>
           </div>
@@ -600,10 +688,16 @@ export function ProdutosPage() {
       </ModalBase>
 
       <MovimentarEstoqueModal
-        aberto={produtoEstoqueSelecionado !== null}
+        aberto={
+          produtoEstoqueSelecionado !== null
+        }
         produto={produtoEstoqueSelecionado}
-        onClose={() => setProdutoEstoqueSelecionado(null)}
-        onEstoqueAtualizado={handleEstoqueAtualizado}
+        onClose={() =>
+          setProdutoEstoqueSelecionado(null)
+        }
+        onEstoqueAtualizado={
+          handleEstoqueAtualizado
+        }
       />
     </CrudPage>
   );

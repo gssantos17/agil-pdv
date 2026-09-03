@@ -29,27 +29,19 @@ export function ResumoVendaCard({
   const possuiDesconto = desconto > 0;
 
   return (
-    <section className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)]">
-      <header className="border-b border-[var(--border)] px-5 py-4">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold text-[var(--text-strong)]">
-              Resumo da venda
-            </h2>
+    <section className="flex h-full flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)]">
+      <div className="flex flex-1 flex-col px-5 py-6">
+        <div className="text-center">
+          <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+            Total
+          </span>
 
-            <p className="mt-1 text-xs text-[var(--text-muted)]">
-              Valores da operação atual
-            </p>
-          </div>
-
-          <div className="rounded-full bg-[var(--surface-secondary)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-            {possuiItens ? "Em aberto" : "Vazia"}
-          </div>
+          <strong className="mt-3 block text-4xl font-bold tracking-tight text-[var(--text-strong)]">
+            {formatadorMoeda.format(total)}
+          </strong>
         </div>
-      </header>
 
-      <div className="px-5 py-5">
-        <div className="space-y-3">
+        <div className="mt-8 space-y-3 border-t border-[var(--border)] pt-5">
           <div className="flex items-center justify-between gap-4">
             <span className="text-sm text-[var(--text-muted)]">
               Subtotal
@@ -83,7 +75,7 @@ export function ResumoVendaCard({
           type="button"
           onClick={onAplicarDesconto}
           disabled={!possuiItens}
-          className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface-secondary)] disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface-secondary)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <BadgePercent size={17} />
 
@@ -93,34 +85,20 @@ export function ResumoVendaCard({
         </button>
       </div>
 
-      <div className="border-t border-[var(--border)] bg-[var(--surface-secondary)] px-5 py-5">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-              Total a pagar
-            </span>
-
-            {possuiDesconto && (
-              <span className="mt-1 block text-xs text-emerald-600 dark:text-emerald-400">
-                Desconto aplicado
-              </span>
-            )}
-          </div>
-
-          <strong className="text-2xl font-semibold tracking-tight text-[var(--text-strong)]">
-            {formatadorMoeda.format(total)}
-          </strong>
-        </div>
-
+      <div className="border-t border-[var(--border)] p-5">
         <button
           type="button"
           onClick={onIrParaPagamento}
           disabled={!podePagar}
-          className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-slate-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-200 dark:text-slate-900 dark:hover:bg-white"
+          className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-lg bg-slate-700 px-4 py-3 text-base font-bold text-white transition hover:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-slate-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-200 dark:text-slate-900 dark:hover:bg-white"
         >
-          <WalletCards size={18} />
-          Ir para pagamento
+          <WalletCards size={20} />
+          Finalizar venda
         </button>
+
+        <p className="mt-2 text-center text-xs text-[var(--text-muted)]">
+          F10 para pagamento
+        </p>
       </div>
     </section>
   );

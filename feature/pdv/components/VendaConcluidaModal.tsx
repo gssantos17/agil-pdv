@@ -1,12 +1,11 @@
 import {
-  Banknote,
   CalendarClock,
   ReceiptText,
   ShoppingCart,
 } from "lucide-react";
 
 import { ModalBase } from "../../../components/ModalBase";
-import { AcoesVendaFooter } from "../../venda//components/AcoesVendaFooter";
+import { AcoesVendaFooter } from "../../venda/components/AcoesVendaFooter";
 
 import type { Venda } from "../../../types";
 
@@ -151,7 +150,7 @@ export function VendaConcluidaModal({
               "rounded-lg border p-4",
               possuiTroco
                 ? "border-emerald-200 bg-emerald-50 dark:border-emerald-900/60 dark:bg-emerald-950/30"
-                : "border-[var(--border)]",
+                : "border-[var(--border)] bg-[var(--surface-secondary)]",
             ].join(" ")}
           >
             <p
@@ -177,32 +176,6 @@ export function VendaConcluidaModal({
             </strong>
           </div>
         </section>
-
-        {possuiTroco && (
-          <section className="flex items-center justify-between gap-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3.5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">
-                <Banknote size={18} />
-              </div>
-
-              <div>
-                <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-200">
-                  Troco ao cliente
-                </p>
-
-                <p className="mt-0.5 text-xs text-emerald-700/80 dark:text-emerald-300/80">
-                  Valor que deve ser devolvido
-                </p>
-              </div>
-            </div>
-
-            <strong className="shrink-0 text-lg font-semibold text-emerald-700 dark:text-emerald-300">
-              {formatadorMoeda.format(
-                troco
-              )}
-            </strong>
-          </section>
-        )}
 
         <section className="overflow-hidden rounded-lg border border-[var(--border)]">
           <header className="border-b border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-3">
