@@ -5,7 +5,6 @@ import { api } from "./api";
 import type {
   AlterarStatusProdutoRequest,
   ApiResponse,
-  ApiResponsePaginada,
   AtualizarProdutoRequest,
   CriarProdutoRequest,
   EntradaEstoqueRequest,
@@ -15,11 +14,18 @@ import type {
   ProdutosPaginados,
   SaidaEstoqueRequest,
   ApiResponsePaginadaComResumo,
-  ProdutoResumo
+  ProdutoResumo,
 } from "../types";
+
+import {
+  validarMovimentacaoEstoque,
+  validarProdutoProduto,
+} from "../domain/produto/validators";
 
 export const produtoService = {
   async cadastrar(request: CriarProdutoRequest): Promise<Produto> {
+    validarProdutoProduto(request);
+
     try {
       const { data } = await api.post<ApiResponse<Produto>>(
         "/Produtos",
@@ -89,14 +95,22 @@ export const produtoService = {
 
   async buscarPorCodigoBarras(
     codigoBarras: string
-  ): Promise<Produto> {
-    const codigo = encodeURIComponent(codigoBarras);
+  ): Promise<Produto | null> {
+    const codigo = encodeURIComponent(codigoBarras.trim());
 
-    const { data } = await api.get<ApiResponse<Produto>>(
-      `/Produtos/codigo-barras/${codigo}`
-    );
+    try {
+      const { data } = await api.get<ApiResponse<Produto>>(
+        `/Produtos/codigo-barras/${codigo}`
+      );
 
-    return data.dados;
+      return data.dados ?? null;
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        return null;
+      }
+
+      throw error;
+    }
   },
 
   async buscarPorNome(termo: string): Promise<Produto[]> {
@@ -136,6 +150,8 @@ export const produtoService = {
     id: number,
     request: EntradaEstoqueRequest
   ): Promise<Produto> {
+    validarMovimentacaoEstoque(request.quantidade);
+
     const { data } = await api.post<ApiResponse<Produto>>(
       `/Produtos/${id}/estoque/entrada`,
       request
@@ -146,8 +162,11 @@ export const produtoService = {
 
   async registrarSaidaEstoque(
     id: number,
-    request: SaidaEstoqueRequest
+    request: SaidaEstoqueRequest,
+    estoqueDisponivel?: number
   ): Promise<Produto> {
+    validarMovimentacaoEstoque(request.quantidade, estoqueDisponivel);
+
     const { data } = await api.post<ApiResponse<Produto>>(
       `/Produtos/${id}/estoque/saida`,
       request

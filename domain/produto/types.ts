@@ -1,7 +1,7 @@
 import type {
   TipoMovimentacaoEstoque,
   UnidadeMedida,
-} from "./enums";
+} from "../../types/enums";
 
 export interface Produto {
   id: number;
@@ -78,6 +78,7 @@ export interface ProdutosPaginados {
   totalRegistros: number;
   temPaginaAnterior: boolean;
   temProximaPagina: boolean;
+  resumo: ProdutoResumo;
 }
 
 export interface AlterarStatusProdutoRequest {
@@ -104,13 +105,3 @@ export interface ProdutoResumo {
   valorEstoque: number;
 }
 
-export interface ProdutosPaginados {
-  dados: Produto[];
-  paginaAtual: number;
-  totalPaginas: number;
-  tamanhoPagina: number;
-  totalRegistros: number;
-  temPaginaAnterior: boolean;
-  temProximaPagina: boolean;
-  resumo: ProdutoResumo;
-}

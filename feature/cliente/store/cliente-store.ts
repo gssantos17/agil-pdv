@@ -1,6 +1,10 @@
 import axios from "axios";
 import { create } from "zustand";
 
+import {
+  validarMovimentacaoEmAndamento,
+  validarMovimentacaoSaldoCliente,
+} from "../../../domain/cliente/validators";
 import { clienteService } from "../../../services/clienteService";
 
 import type {
@@ -66,7 +70,17 @@ export const useClienteStore = create<ClienteState>((set, get) => ({
     }
   },
 
-  async buscarMovimentacoes(id: number, pagina = 1, limite = 10, options?: { usuarioId?: number | null; tipo?: number | null; dataInicio?: string | Date | null; dataFim?: string | Date | null }) {
+  async buscarMovimentacoes(
+    id: number,
+    pagina = 1,
+    limite = 10,
+    options?: {
+      usuarioId?: number | null;
+      tipo?: number | null;
+      dataInicio?: string | Date | null;
+      dataFim?: string | Date | null;
+    }
+  ) {
     const { loadingMovimentacoes, movimentacoesClienteId } = get();
 
     if (loadingMovimentacoes) return;
@@ -100,9 +114,8 @@ export const useClienteStore = create<ClienteState>((set, get) => ({
   async movimentar(id: number, request: MovimentarSaldoClienteRequest) {
     const { movimentando } = get();
 
-    if (movimentando) {
-      throw new Error("Já existe uma movimentação em andamento.");
-    }
+    validarMovimentacaoEmAndamento(movimentando);
+    validarMovimentacaoSaldoCliente(request);
 
     set({ movimentando: true });
 

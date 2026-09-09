@@ -3,6 +3,7 @@ import {
   CircleDollarSign,
   Clock3,
   LoaderCircle,
+  LockKeyhole,
   LockOpen,
 } from "lucide-react";
 
@@ -12,7 +13,7 @@ import {
   useState,
 } from "react";
 
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { toast } from "sonner";
 
@@ -208,16 +209,26 @@ export function CaixaPage() {
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={
-                    handleAbrirMovimentacao
-                  }
-                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-2.5 text-sm font-semibold text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface)]"
-                >
-                  <ArrowLeftRight size={17} />
-                  Movimentar caixa
-                </button>
+                <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={
+                      handleAbrirMovimentacao
+                    }
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-2.5 text-sm font-semibold text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface)]"
+                  >
+                    <ArrowLeftRight size={17} />
+                    Movimentar caixa
+                  </button>
+
+                  <Link
+                    to="/caixa/fechamento"
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-2.5 text-sm font-semibold text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface)]"
+                  >
+                    <LockKeyhole size={17} />
+                    Fechar caixa
+                  </Link>
+                </div>
               </div>
 
               <div className="mt-6 grid gap-3 border-t border-[var(--border)] pt-5 sm:grid-cols-2">

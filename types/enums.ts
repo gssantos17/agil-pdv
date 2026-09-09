@@ -84,6 +84,26 @@ export const StatusContaPagar = {
 export type StatusContaPagar =
   (typeof StatusContaPagar)[keyof typeof StatusContaPagar];
 
+export const TipoContaFinanceira = {
+  ContaReceber: 1,
+  ContaPagar: 2,
+} as const;
+
+export type TipoContaFinanceira =
+  (typeof TipoContaFinanceira)[keyof typeof TipoContaFinanceira];
+
+export const TipoEventoFinanceiro = {
+  Criada: 1,
+  Pagamento: 2,
+  Baixa: 3,
+  Cancelada: 4,
+  Ajuste: 5,
+  Reabertura: 6,
+} as const;
+
+export type TipoEventoFinanceiro =
+  (typeof TipoEventoFinanceiro)[keyof typeof TipoEventoFinanceiro];
+
 export const StatusCaixa = {
   Aberto: 1,
   Fechado: 2,

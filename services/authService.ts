@@ -8,8 +8,12 @@ import type {
   TokenResponse,
 } from "../types";
 
+import { validarLoginRequest, validarRefreshTokenRequest } from "../domain/auth/validators";
+
 export const authService = {
   async login(request: LoginRequest): Promise<TokenResponse> {
+    validarLoginRequest(request);
+
     const { data } = await api.post<ApiResponse<TokenResponse>>(
       "/Auth/login",
       request
@@ -33,6 +37,8 @@ export const authService = {
     const request: RefreshTokenRequest = {
       refreshToken,
     };
+
+    validarRefreshTokenRequest(request);
 
     const { data } = await api.post<ApiResponse<TokenResponse>>(
       "/Auth/refresh-token",

@@ -1,4 +1,4 @@
-import type { TipoMovimentacaoSaldo } from "./enums";
+import type { TipoMovimentacaoSaldo } from "../../types/enums";
 
 export interface Cliente {
   id: number;

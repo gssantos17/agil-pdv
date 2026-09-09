@@ -1,4 +1,4 @@
-import type { PerfilUsuario } from "./enums";
+import type { PerfilUsuario } from "../../types/enums";
 
 export interface LoginRequest {
   login: string;

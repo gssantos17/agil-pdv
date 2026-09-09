@@ -21,12 +21,24 @@ interface AuthState {
   carregarSessao: () => void;
 }
 
-const accessTokenInicial = authStorage.getAccessToken();
-const usuarioInicial = obterUsuarioDoToken(accessTokenInicial);
+function resolverSessaoAtual(): {
+  autenticado: boolean;
+  usuario: UsuarioSessao | null;
+} {
+  const accessToken = authStorage.getAccessToken();
+  const usuario = obterUsuarioDoToken(accessToken);
+
+  return {
+    autenticado: accessToken !== null && usuario !== null,
+    usuario,
+  };
+}
+
+const estadoInicial = resolverSessaoAtual();
 
 export const useAuthStore = create<AuthState>((set) => ({
-  autenticado: accessTokenInicial !== null,
-  usuario: usuarioInicial,
+  autenticado: estadoInicial.autenticado,
+  usuario: estadoInicial.usuario,
   loading: false,
 
   async login(request) {
@@ -34,11 +46,19 @@ export const useAuthStore = create<AuthState>((set) => ({
 
     try {
       const response = await authService.login(request);
+      const usuario = obterUsuarioDoToken(response.accessToken);
 
       set({
-        autenticado: true,
-        usuario: obterUsuarioDoToken(response.accessToken),
+        autenticado: usuario !== null,
+        usuario,
       });
+    } catch (error) {
+      authStorage.limpar();
+      set({
+        autenticado: false,
+        usuario: null,
+      });
+      throw error;
     } finally {
       set({ loading: false });
     }
@@ -48,6 +68,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     try {
       await authService.logout();
     } finally {
+      authStorage.limpar();
       set({
         autenticado: false,
         usuario: null,
@@ -59,10 +80,11 @@ export const useAuthStore = create<AuthState>((set) => ({
   async refresh() {
     try {
       const response = await authService.refreshToken();
+      const usuario = obterUsuarioDoToken(response.accessToken);
 
       set({
-        autenticado: true,
-        usuario: obterUsuarioDoToken(response.accessToken),
+        autenticado: usuario !== null,
+        usuario,
       });
     } catch (error) {
       authStorage.limpar();
@@ -77,11 +99,11 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   carregarSessao() {
-    const accessToken = authStorage.getAccessToken();
+    const sessao = resolverSessaoAtual();
 
     set({
-      autenticado: accessToken !== null,
-      usuario: obterUsuarioDoToken(accessToken),
+      autenticado: sessao.autenticado,
+      usuario: sessao.usuario,
     });
   },
 }));

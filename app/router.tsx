@@ -10,14 +10,17 @@ import { MainLayout } from "../layouts/MainLayout";
 
 import { CaixaPage } from "../pages/CaixaPage";
 import { FechamentoCaixaPage } from "../pages/FechamentoCaixaPage";
-import { ClientesPage } from "../pages/ClientesPage";
-import { FornecedoresPage } from "../pages/FornecedoresPage";
+import { ClientesPage } from "../pages/clientes/ClientesPage";
+import { FornecedoresPage } from "../pages/fornecedores/FornecedoresPage";
+import { ContasPagarPage } from "../pages/financeiro/ContasPagarPage";
+import { ContasReceberPage } from "../pages/financeiro/ContasReceberPage";
+import { HistoricoFinanceiroPage } from "../pages/financeiro/HistoricoFinanceiroPage";
 import { HomePage } from "../pages/HomePage";
 import { LoginPage } from "../pages/LoginPage";
 import { PdvPage } from "../pages/PdvPage";
-import { ProdutosPage } from "../pages/ProdutosPage";
+import { ProdutosPage } from "../pages/produtos/ProdutosPage";
 import { RelatoriosPage } from "../pages/RelatoriosPage";
-import { UsuariosPage } from "../pages/UsuariosPage";
+import { UsuariosPage } from "../pages/usuarios/UsuariosPage";
 import { VendasPage } from "../pages/VendasPage";
 
 export function AppRouter() {
@@ -86,6 +89,21 @@ export function AppRouter() {
         <Route
           path="usuarios"
           element={<UsuariosPage />}
+        />
+
+        <Route
+          path="financeiro/contas-receber"
+          element={<ContasReceberPage />}
+        />
+
+        <Route
+          path="financeiro/contas-pagar"
+          element={<ContasPagarPage />}
+        />
+
+        <Route
+          path="financeiro/historico"
+          element={<HistoricoFinanceiroPage />}
         />
 
         <Route

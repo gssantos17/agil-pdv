@@ -2,7 +2,20 @@ import type {
   FormaPagamento,
   StatusCaixa,
   TipoMovimentacaoCaixa,
-} from "./enums";
+} from "../../types/enums";
+
+export type SituacaoFechamentoCaixa =
+  | "correto"
+  | "sobra"
+  | "falta";
+
+export interface ConferenciaFechamentoCaixa {
+  valorEsperado: number;
+  valorContado: number;
+  diferenca: number;
+  possuiDiferenca: boolean;
+  situacao: SituacaoFechamentoCaixa;
+}
 
 export interface Caixa {
   id: number;

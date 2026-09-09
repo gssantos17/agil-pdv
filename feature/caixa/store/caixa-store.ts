@@ -1,6 +1,10 @@
 import axios from "axios";
 import { create } from "zustand";
 
+import {
+  validarCaixaAberta,
+  validarMovimentacaoCaixa,
+} from "../../../domain/caixa/rules";
 import { caixaService } from "../../../services/caixaService";
 
 import type {
@@ -169,15 +173,13 @@ export const useCaixaStore = create<CaixaState>((set, get) => ({
   async fechar(request) {
     const { caixaAtual, loading } = get();
 
-    if (!caixaAtual) {
-      throw new Error("Não existe um caixa aberto.");
-    }
+    const caixaAberta = validarCaixaAberta(caixaAtual);
 
     if (loading) {
       return;
     }
 
-    const caixaId = caixaAtual.id;
+    const caixaId = caixaAberta.id;
 
     set({ loading: true });
 
@@ -201,15 +203,14 @@ export const useCaixaStore = create<CaixaState>((set, get) => ({
   async movimentar(request) {
     const { caixaAtual, movimentando } = get();
 
-    if (!caixaAtual) {
-      throw new Error("Não existe um caixa aberto.");
-    }
+    const caixaAberta = validarCaixaAberta(caixaAtual);
+    validarMovimentacaoCaixa(request.valor);
 
     if (movimentando) {
       return;
     }
 
-    const caixaId = caixaAtual.id;
+    const caixaId = caixaAberta.id;
 
     set({ movimentando: true });
 

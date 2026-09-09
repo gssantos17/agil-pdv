@@ -36,33 +36,6 @@ const formatadorMoeda = new Intl.NumberFormat("pt-BR", {
   currency: "BRL",
 });
 
-function formatarUnidadeMedida(unidade: number): string {
-  switch (unidade) {
-    case UnidadeMedida.UN:
-      return "un";
-    case UnidadeMedida.KG:
-      return "kg";
-    case UnidadeMedida.G:
-      return "g";
-    case UnidadeMedida.CX:
-      return "cx";
-    case UnidadeMedida.FD:
-      return "fd";
-    case UnidadeMedida.LT:
-      return "lt";
-    case UnidadeMedida.ML:
-      return "ml";
-    case UnidadeMedida.M:
-      return "m";
-    case UnidadeMedida.M2:
-      return "m²";
-    case UnidadeMedida.PCT:
-      return "pct";
-    default:
-      return "un";
-  }
-}
-
 function formatarQuantidade(
   quantidade: number,
   unidade: number
@@ -268,11 +241,6 @@ export const ItensVendaCard = forwardRef<
               const totalItem =
                 item.precoUnitario *
                 item.quantidade;
-
-              const unidade =
-                formatarUnidadeMedida(
-                  item.unidadeMedida
-                );
 
               const quantidadeEmEdicao =
                 quantidadesEmEdicao[

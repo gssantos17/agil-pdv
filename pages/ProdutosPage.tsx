@@ -20,7 +20,7 @@ import {
 import { toast } from "sonner";
 
 import { ModalBase } from "../components/ModalBase";
-import { CrudPage } from "../components/crud/CrudPage";
+import { CrudPage } from "../components/crud/PaginaCrud";
 import { useCategoriaStore } from "../feature/categoria/store/categoria-store";
 import { EditarProdutoModal } from "../feature/produto/components/EditarProdutoModal";
 import { MovimentarEstoqueModal } from "../feature/produto/components/MovimentarEstoqueModal";
@@ -89,11 +89,30 @@ export function ProdutosPage() {
 
   useEffect(() => {
     async function carregarProdutos() {
+      const buscaNormalizada = busca.trim();
+
       try {
         setLoading(true);
 
+        if (buscaNormalizada && /^\d+$/.test(buscaNormalizada)) {
+          const produtoEncontrado =
+            await produtoService.buscarPorCodigoBarras(
+              buscaNormalizada
+            );
+
+          setProdutos(produtoEncontrado ? [produtoEncontrado] : []);
+          setTotalRegistros(produtoEncontrado ? 1 : 0);
+          setResumo({
+            ativos: produtoEncontrado ? 1 : 0,
+            estoqueBaixo: 0,
+            valorEstoque: produtoEncontrado ? produtoEncontrado.precoCusto : 0,
+          });
+
+          return;
+        }
+
         const resultado = await produtoService.listar({
-          nome: busca.trim() || undefined,
+          nome: buscaNormalizada || undefined,
           categoriaId:
             categoriaId === "todos"
               ? undefined

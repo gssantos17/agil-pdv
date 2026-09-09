@@ -1,10 +1,12 @@
 
 import {
   Building2,
+  CircleDollarSign,
   Home,
   LogOut,
   Menu,
   Package,
+  ReceiptText,
   ShoppingCart,
   Users,
   WalletCards,
@@ -68,6 +70,26 @@ const menuGroups = [
         label: "Fornecedores",
         path: "/fornecedores",
         icon: Building2,
+      },
+    ],
+  },
+  {
+    label: "Financeiro",
+    items: [
+      {
+        label: "Contas a receber",
+        path: "/financeiro/contas-receber",
+        icon: CircleDollarSign,
+      },
+      {
+        label: "Contas a pagar",
+        path: "/financeiro/contas-pagar",
+        icon: ReceiptText,
+      },
+      {
+        label: "Histórico financeiro",
+        path: "/financeiro/historico",
+        icon: CircleDollarSign,
       },
     ],
   },

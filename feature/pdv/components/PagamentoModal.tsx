@@ -259,57 +259,10 @@ export function PagamentoModal({
     [pagamentos]
   );
 
-  /*
-   * LOG PRINCIPAL
-   *
-   * Esse log mostra exatamente quais valores
-   * estão determinando o estado do botão.
-   */
-  console.log("PAGAMENTO MODAL", {
-    aberto,
-
-    totalVenda,
-    totalPago,
-    troco,
-    valorRestante,
-
-    formaPagamento,
-    valorPagamento,
-    valorPagamentoNumero,
-
-    pagamentoSelecionado,
-
-    totalPagoSemPagamentoSelecionado,
-    valorRestanteSemPagamentoSelecionado,
-
-    valorPagamentoValido,
-    valorEmDinheiro,
-    crediarioValido,
-    valorPodeUltrapassarRestante,
-
-    totalComPagamentoAtual,
-    pagamentoAtualCompletaVenda,
-    pagamentoJaCompleto,
-
-    podeFinalizar,
-
-    pagamentos,
-  });
-
   useEffect(() => {
     if (!aberto) {
       return;
     }
-
-    console.log(
-      "PAGAMENTO MODAL: abrindo modal",
-      {
-        totalVenda,
-        totalPago,
-        valorRestante,
-        pagamentos,
-      }
-    );
 
     setErro(null);
 
@@ -341,10 +294,6 @@ export function PagamentoModal({
   }, [aberto]);
 
   function handleClose() {
-    console.log(
-      "PAGAMENTO MODAL: fechar"
-    );
-
     if (confirmando) {
       return;
     }
@@ -358,14 +307,6 @@ export function PagamentoModal({
   function handleFormaPagamentoChange(
     novaFormaPagamento: FormaPagamento
   ) {
-    console.log(
-      "PAGAMENTO MODAL: alterando forma",
-      {
-        de: formaPagamento,
-        para: novaFormaPagamento,
-      }
-    );
-
     setFormaPagamento(novaFormaPagamento);
     setErro(null);
 
@@ -401,20 +342,7 @@ export function PagamentoModal({
   function obterPagamentoAtual():
     | CriarPagamentoRequest
     | null {
-    const valor =
-      converterMoedaParaNumero(valorPagamento);
-
-    console.log(
-      "PAGAMENTO MODAL: obterPagamentoAtual",
-      {
-        formaPagamento,
-        valorPagamento,
-        valor,
-        totalVenda,
-        totalPago,
-        valorRestante,
-      }
-    );
+    const valor = converterMoedaParaNumero(valorPagamento);
 
     if (!Number.isFinite(valor) || valor <= 0) {
       setErro(
@@ -477,17 +405,9 @@ export function PagamentoModal({
   ) {
     event.preventDefault();
 
-    console.log(
-      "PAGAMENTO MODAL: adicionar pagamento"
-    );
-
     const pagamento = obterPagamentoAtual();
 
     if (!pagamento) {
-      console.log(
-        "PAGAMENTO MODAL: pagamento inválido"
-      );
-
       return;
     }
 
@@ -509,17 +429,6 @@ export function PagamentoModal({
       totalVenda - novoTotalPago,
       0
     );
-
-    console.log(
-      "PAGAMENTO MODAL: novo pagamento",
-      {
-        pagamento,
-        totalPagoSemPagamentoAtual,
-        novoTotalPago,
-        novoValorRestante,
-      }
-    );
-
     try {
       adicionarPagamento(pagamento);
 
@@ -531,11 +440,6 @@ export function PagamentoModal({
         )
       );
     } catch (error) {
-      console.error(
-        "PAGAMENTO MODAL: erro ao adicionar",
-        error
-      );
-
       setErro(
         error instanceof Error
           ? error.message
@@ -547,13 +451,6 @@ export function PagamentoModal({
   function handleRemoverPagamento(
     formaPagamentoRemover: FormaPagamento
   ) {
-    console.log(
-      "PAGAMENTO MODAL: remover pagamento",
-      {
-        formaPagamentoRemover,
-      }
-    );
-
     removerPagamento(formaPagamentoRemover);
     setErro(null);
 
@@ -585,30 +482,7 @@ export function PagamentoModal({
   }
 
   async function handleConfirmar() {
-    console.log(
-      "PAGAMENTO MODAL: CONFIRMAR",
-      {
-        confirmando,
-        podeFinalizar,
-        pagamentoJaCompleto,
-        pagamentoAtualCompletaVenda,
-        totalVenda,
-        totalPago,
-        valorPagamento,
-        valorPagamentoNumero,
-        pagamentos,
-      }
-    );
-
     if (confirmando || !podeFinalizar) {
-      console.log(
-        "PAGAMENTO MODAL: confirmação bloqueada",
-        {
-          confirmando,
-          podeFinalizar,
-        }
-      );
-
       return;
     }
 
@@ -616,21 +490,12 @@ export function PagamentoModal({
       const pagamento = obterPagamentoAtual();
 
       if (!pagamento) {
-        console.log(
-          "PAGAMENTO MODAL: sem pagamento atual"
-        );
-
         return;
       }
 
       try {
         adicionarPagamento(pagamento);
       } catch (error) {
-        console.error(
-          "PAGAMENTO MODAL: erro ao adicionar pagamento na confirmação",
-          error
-        );
-
         setErro(
           error instanceof Error
             ? error.message
@@ -644,22 +509,9 @@ export function PagamentoModal({
     setErro(null);
     setConfirmando(true);
 
-    console.log(
-      "PAGAMENTO MODAL: chamando onConfirmar"
-    );
-
     try {
       await onConfirmar();
-
-      console.log(
-        "PAGAMENTO MODAL: onConfirmar concluído"
-      );
     } catch (error) {
-      console.error(
-        "PAGAMENTO MODAL: erro na finalização",
-        error
-      );
-
       setErro(
         error instanceof Error
           ? error.message

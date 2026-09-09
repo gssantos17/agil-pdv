@@ -1,3 +1,4 @@
+import { validarMovimentacaoSaldoCliente } from "../domain/cliente/validators";
 import { api } from "./api";
 
 import type {
@@ -105,6 +106,8 @@ export const clienteService = {
     id: number,
     request: MovimentarSaldoClienteRequest
   ): Promise<void> {
+    validarMovimentacaoSaldoCliente(request);
+
     await api.post(
       `/Clientes/${id}/saldo-devedor/movimentar`,
       request
@@ -122,16 +125,33 @@ export const clienteService = {
       dataFim?: string | Date | null;
     }
   ): Promise<ApiResponsePaginada<MovimentacaoSaldoCliente>> {
-    const params: any = {
+    const params: Record<string, string | number> = {
       Pagina: pagina,
       Limite: limite,
     };
 
     if (options) {
-      if (options.usuarioId != null) params.UsuarioId = options.usuarioId;
-      if (options.tipo != null) params.Tipo = options.tipo;
-      if (options.dataInicio) params.DataInicio = typeof options.dataInicio === "string" ? options.dataInicio : new Date(options.dataInicio).toISOString();
-      if (options.dataFim) params.DataFim = typeof options.dataFim === "string" ? options.dataFim : new Date(options.dataFim).toISOString();
+      if (options.usuarioId != null) {
+        params.UsuarioId = options.usuarioId;
+      }
+
+      if (options.tipo != null) {
+        params.Tipo = options.tipo;
+      }
+
+      if (options.dataInicio) {
+        params.DataInicio =
+          typeof options.dataInicio === "string"
+            ? options.dataInicio
+            : new Date(options.dataInicio).toISOString();
+      }
+
+      if (options.dataFim) {
+        params.DataFim =
+          typeof options.dataFim === "string"
+            ? options.dataFim
+            : new Date(options.dataFim).toISOString();
+      }
     }
 
     const { data } = await api.get<ApiResponsePaginada<MovimentacaoSaldoCliente>>(

@@ -6,7 +6,6 @@ import { useAuthStore } from "../../auth/store/auth-store";
 import { useCaixaStore } from "../../caixa/store/caixa-store";
 
 import {
-  UnidadeMedida,
   type Cliente,
   type CriarPagamentoRequest,
   type FormaPagamento,
@@ -14,42 +13,24 @@ import {
   type Venda,
 } from "../../../types";
 
-function obterPassoQuantidade(
-  unidadeMedida: UnidadeMedida
-): number {
-  return unidadeMedida === UnidadeMedida.KG
-    ? 0.001
-    : 1;
-}
+import {
+  calcularSubtotal,
+  calcularTotalPago,
+  limitarDescontoAoSubtotal,
+  normalizarQuantidade,
+} from "../../../domain/pdv/calculators";
 
-function obterCasasDecimais(
-  unidadeMedida: UnidadeMedida
-): number {
-  return unidadeMedida === UnidadeMedida.KG
-    ? 3
-    : 0;
-}
+import {
+  validarDescontoVenda,
+  validarEstoqueProduto,
+  validarFinalizacaoVenda,
+  validarPagamentoVenda,
+  validarQuantidadeAdicional,
+} from "../../../domain/pdv/rules";
 
-function normalizarQuantidade(
-  quantidade: number,
-  unidadeMedida: UnidadeMedida
-): number {
-  return Number(
-    quantidade.toFixed(
-      obterCasasDecimais(unidadeMedida)
-    )
-  );
-}
+import type { ItemPdv } from "../../../domain/pdv/types";
 
-export interface ItemPdv {
-  produtoId: number;
-  nome: string;
-  codigoBarras: string | null;
-  precoUnitario: number;
-  unidadeMedida: UnidadeMedida;
-  quantidade: number;
-  estoqueDisponivel: number;
-}
+export type { ItemPdv } from "../../../domain/pdv/types";
 
 interface PdvState {
   cliente: Cliente | null;
@@ -96,34 +77,6 @@ interface PdvState {
   limparVenda: () => void;
 }
 
-const calcularSubtotal = (
-  itens: ItemPdv[]
-): number =>
-  itens.reduce(
-    (total, item) =>
-      total +
-      item.precoUnitario * item.quantidade,
-    0
-  );
-
-const calcularTotalPago = (
-  pagamentos: CriarPagamentoRequest[]
-): number =>
-  pagamentos.reduce(
-    (total, pagamento) =>
-      total + pagamento.valor,
-    0
-  );
-
-const limitarDescontoAoSubtotal = (
-  desconto: number,
-  itens: ItemPdv[]
-): number => {
-  const subtotal = calcularSubtotal(itens);
-
-  return Math.min(desconto, subtotal);
-};
-
 export const usePdvStore = create<PdvState>(
   (set, get) => ({
     cliente: null,
@@ -142,28 +95,11 @@ export const usePdvStore = create<PdvState>(
       produto,
       quantidade = 1
     ) {
-      const passoPadrao =
-        obterPassoQuantidade(
-          produto.unidadeMedida
-        );
-
-      const quantidadeMinima =
-        Math.max(
-          quantidade,
-          passoPadrao
-        );
-
       const quantidadeNormalizada =
-        normalizarQuantidade(
-          quantidadeMinima,
+        validarQuantidadeAdicional(
+          quantidade,
           produto.unidadeMedida
         );
-
-      if (quantidadeNormalizada <= 0) {
-        throw new Error(
-          "A quantidade do produto deve ser maior que zero."
-        );
-      }
 
       const itemExistente =
         get().itens.find(
@@ -179,14 +115,11 @@ export const usePdvStore = create<PdvState>(
             itemExistente.unidadeMedida
           );
 
-        if (
-          novaQuantidade >
+        validarEstoqueProduto(
+          produto,
+          novaQuantidade,
           itemExistente.estoqueDisponivel
-        ) {
-          throw new Error(
-            `Estoque insuficiente para o produto ${produto.nome}.`
-          );
-        }
+        );
 
         set((state) => ({
           itens: state.itens.map(
@@ -205,14 +138,11 @@ export const usePdvStore = create<PdvState>(
         return;
       }
 
-      if (
-        quantidadeNormalizada >
+      validarEstoqueProduto(
+        produto,
+        quantidadeNormalizada,
         produto.estoqueAtual
-      ) {
-        throw new Error(
-          `Estoque insuficiente para o produto ${produto.nome}.`
-        );
-      }
+      );
 
       const novoItem: ItemPdv = {
         produtoId: produto.id,
@@ -289,14 +219,18 @@ export const usePdvStore = create<PdvState>(
         return;
       }
 
-      if (
-        quantidadeNormalizada >
+      validarEstoqueProduto(
+        {
+          id: item.produtoId,
+          nome: item.nome,
+          codigoBarras: item.codigoBarras,
+          unidadeMedida: item.unidadeMedida,
+          precoVenda: item.precoUnitario,
+          estoqueAtual: item.estoqueDisponivel,
+        } as ProdutoPdv,
+        quantidadeNormalizada,
         item.estoqueDisponivel
-      ) {
-        throw new Error(
-          `Estoque insuficiente para o produto ${item.nome}.`
-        );
-      }
+      );
 
       set((state) => {
         const itens =
@@ -324,20 +258,13 @@ export const usePdvStore = create<PdvState>(
     },
 
     definirDesconto(desconto) {
-      if (desconto < 0) {
-        throw new Error(
-          "O desconto não pode ser menor que zero."
-        );
-      }
-
       const subtotal =
         get().obterSubtotal();
 
-      if (desconto > subtotal) {
-        throw new Error(
-          "O desconto não pode ser maior que o subtotal."
-        );
-      }
+      validarDescontoVenda(
+        desconto,
+        subtotal
+      );
 
       set({ desconto });
     },
@@ -345,11 +272,9 @@ export const usePdvStore = create<PdvState>(
     adicionarPagamento(
       pagamento
     ) {
-      if (pagamento.valor <= 0) {
-        throw new Error(
-          "O valor do pagamento deve ser maior que zero."
-        );
-      }
+      validarPagamentoVenda(
+        pagamento
+      );
 
       const pagamentoExistente =
         get().pagamentos.some(
@@ -438,12 +363,6 @@ export const usePdvStore = create<PdvState>(
     },
 
     async finalizarVenda() {
-      if (get().loading) {
-        throw new Error(
-          "A venda já está sendo finalizada."
-        );
-      }
-
       const {
         cliente,
         itens,
@@ -461,48 +380,28 @@ export const usePdvStore = create<PdvState>(
           .getState()
           .caixaAtual;
 
-      if (!autenticado) {
-        throw new Error(
-          "Não existe um usuário autenticado."
-        );
-      }
-
-      if (!caixaAtual) {
-        throw new Error(
-          "Não existe um caixa aberto."
-        );
-      }
-
-      if (itens.length === 0) {
-        throw new Error(
-          "Adicione pelo menos um produto à venda."
-        );
-      }
-
-      if (pagamentos.length === 0) {
-        throw new Error(
-          "Informe pelo menos uma forma de pagamento."
-        );
-      }
-
       const totalVenda =
         get().obterTotal();
 
       const totalPago =
         get().obterTotalPago();
 
-      if (totalPago < totalVenda) {
-        throw new Error(
-          "O valor pago é menor que o total da venda."
-        );
-      }
+      const caixaAberta = validarFinalizacaoVenda({
+        autenticado,
+        caixaAtual,
+        itens,
+        pagamentos,
+        totalVenda,
+        totalPago,
+        loading: get().loading,
+      });
 
       set({ loading: true });
 
       try {
         const venda =
           await vendaService.finalizar({
-            caixaId: caixaAtual.id,
+            caixaId: caixaAberta.id,
             clienteId:
               cliente?.id ?? null,
             desconto,
