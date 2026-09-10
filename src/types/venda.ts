@@ -1,0 +1,44 @@
+import type {
+  CriarPagamentoRequest,
+  Pagamento,
+} from "./pagamento";
+
+import type { StatusVenda } from "./enums";
+
+export interface CriarItemVendaRequest {
+  produtoId: number;
+  quantidade: number;
+}
+
+export interface CriarVendaRequest {
+  caixaId: number;
+  clienteId: number | null;
+  desconto: number;
+  itens: CriarItemVendaRequest[];
+  pagamentos: CriarPagamentoRequest[];
+}
+
+export interface ItemVenda {
+  id: number;
+  produtoId: number;
+  nomeProduto: string;
+  quantidade: number;
+  precoUnitario: number;
+  subtotalItem: number;
+}
+
+export interface Venda {
+  id: number;
+  numeroSequencial: number;
+  caixaId: number;
+  usuarioId: number;
+  clienteId: number | null;
+  nomeCliente: string | null;
+  subtotal: number;
+  desconto: number;
+  total: number;
+  status: StatusVenda;
+  dataHora: string;
+  itens: ItemVenda[];
+  pagamentos: Pagamento[];
+}
