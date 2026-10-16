@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { toast } from "sonner";
 
 import {
   Navigate,
@@ -44,7 +45,10 @@ export function AppRouter() {
   );
 
   useEffect(() => {
-    void useAuthStore.getState().carregarSessao();
+    void useAuthStore.getState().carregarSessao().catch((error: unknown) => {
+      console.error("Erro ao validar a sessão:", error);
+      toast.error("Não foi possível validar sua sessão. Verifique a conexão.");
+    });
   }, []);
 
   if (!sessaoInicializada) {

@@ -1,4 +1,4 @@
-import type { LoginRequest, RefreshTokenRequest } from "./types";
+import type { LoginRequest } from "./types";
 
 export function validarLoginRequest(
   request: LoginRequest
@@ -9,13 +9,5 @@ export function validarLoginRequest(
 
   if (!request.senha?.trim()) {
     throw new Error("Senha é obrigatória.");
-  }
-}
-
-export function validarRefreshTokenRequest(
-  request: RefreshTokenRequest
-): void {
-  if (!request.refreshToken?.trim()) {
-    throw new Error("Refresh token é obrigatório.");
   }
 }

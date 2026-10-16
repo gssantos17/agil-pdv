@@ -1,9 +1,7 @@
 import { create } from "zustand";
 
 import { authService } from "../../../services/authService";
-import { authStorage } from "../../../services/authStorage";
-
-import { obterUsuarioDoToken } from "../../../utils/jwt";
+import axios from "axios";
 
 import type {
   LoginRequest,
@@ -22,24 +20,11 @@ interface AuthState {
   carregarSessao: () => Promise<void>;
 }
 
-function resolverSessaoAtual(): {
-  autenticado: boolean;
-  usuario: UsuarioSessao | null;
-} {
-  const accessToken = authStorage.getAccessToken();
-  const usuario = obterUsuarioDoToken(accessToken);
-
-  return {
-    autenticado: accessToken !== null && usuario !== null,
-    usuario,
-  };
-}
-
-const estadoInicial = resolverSessaoAtual();
+let inicializacaoSessao: Promise<void> | null = null;
 
 export const useAuthStore = create<AuthState>((set) => ({
-  autenticado: estadoInicial.autenticado,
-  usuario: estadoInicial.usuario,
+  autenticado: false,
+  usuario: null,
   loading: false,
   sessaoInicializada: false,
 
@@ -47,15 +32,13 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ loading: true });
 
     try {
-      const response = await authService.login(request);
-      const usuario = obterUsuarioDoToken(response.accessToken);
+      const usuario = await authService.login(request);
 
       set({
-        autenticado: usuario !== null,
+        autenticado: true,
         usuario,
       });
     } catch (error) {
-      authStorage.limpar();
       set({
         autenticado: false,
         usuario: null,
@@ -70,7 +53,6 @@ export const useAuthStore = create<AuthState>((set) => ({
     try {
       await authService.logout();
     } finally {
-      authStorage.limpar();
       set({
         autenticado: false,
         usuario: null,
@@ -81,16 +63,13 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   async refresh() {
     try {
-      const response = await authService.refreshToken();
-      const usuario = obterUsuarioDoToken(response.accessToken);
+      const usuario = await authService.refreshToken();
 
       set({
-        autenticado: usuario !== null,
+        autenticado: true,
         usuario,
       });
     } catch (error) {
-      authStorage.limpar();
-
       set({
         autenticado: false,
         usuario: null,
@@ -101,48 +80,33 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   carregarSessao() {
-    return (async () => {
-      const sessao = resolverSessaoAtual();
+    if (inicializacaoSessao) {
+      return inicializacaoSessao;
+    }
 
-      if (sessao.autenticado) {
-        set({
-          autenticado: true,
-          usuario: sessao.usuario,
-          sessaoInicializada: true,
-        });
-        return;
-      }
-
-      if (!authStorage.getRefreshToken()) {
-        set({
-          autenticado: false,
-          usuario: null,
-          sessaoInicializada: true,
-        });
-        return;
-      }
+    inicializacaoSessao = (async () => {
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("refreshToken");
 
       try {
-        const response = await authService.refreshToken();
-        const usuario = obterUsuarioDoToken(response.accessToken);
+        const usuario = await authService.obterSessao();
+        set({ autenticado: true, usuario });
+      } catch (error) {
+        set({ autenticado: false, usuario: null });
 
-        if (!usuario) {
-          throw new Error("O token renovado não contém uma sessão válida.");
+        if (
+          !axios.isAxiosError(error) ||
+          ![400, 401].includes(error.response?.status ?? 0)
+        ) {
+          throw error;
         }
-
-        set({
-          autenticado: true,
-          usuario,
-          sessaoInicializada: true,
-        });
-      } catch {
-        authStorage.limpar();
-        set({
-          autenticado: false,
-          usuario: null,
-          sessaoInicializada: true,
-        });
+      } finally {
+        set({ sessaoInicializada: true });
       }
-    })();
+    })().finally(() => {
+      inicializacaoSessao = null;
+    });
+
+    return inicializacaoSessao;
   },
 }));

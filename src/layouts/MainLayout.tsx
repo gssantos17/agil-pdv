@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { useState } from "react";
+import { toast } from "sonner";
 
 import {
   NavLink,
@@ -199,6 +200,9 @@ export function MainLayout() {
       navigate("/login", {
         replace: true,
       });
+    } catch (error) {
+      console.error("Erro ao encerrar sessão:", error);
+      toast.error("Não foi possível confirmar o encerramento da sessão.");
     } finally {
       setSaindo(false);
     }

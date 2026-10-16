@@ -1,70 +1,80 @@
-﻿import axios, {
+import axios, {
   type AxiosError,
   type InternalAxiosRequestConfig,
 } from "axios";
 
-import { authStorage } from "./authStorage";
+import type { ApiResponse } from "../types";
+
+interface CsrfTokenResponse {
+  requestToken: string;
+}
 
 interface PendingRequest {
   resolve: (value: unknown) => void;
   reject: (reason?: unknown) => void;
-  config: InternalAxiosRequestConfig;
+  config: InternalAxiosRequestConfig & { _retry?: boolean };
 }
 
+const apiBaseUrl = import.meta.env.VITE_API_URL || "/api/v1";
+const csrfApi = axios.create({
+  baseURL: apiBaseUrl,
+  withCredentials: true,
+});
+
+let csrfToken: string | null = null;
+let csrfTokenRequest: Promise<string> | null = null;
 let isRefreshing = false;
 let failedQueue: PendingRequest[] = [];
 
-const processQueue = (
-  error: unknown,
-  accessToken?: string
-): void => {
+export const api = axios.create({
+  baseURL: apiBaseUrl,
+  withCredentials: true,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+async function obterCsrfToken(): Promise<string> {
+  if (csrfToken) {
+    return csrfToken;
+  }
+
+  if (!csrfTokenRequest) {
+    csrfTokenRequest = csrfApi
+      .get<ApiResponse<CsrfTokenResponse>>("/Auth/csrf-token")
+      .then(({ data }) => {
+        csrfToken = data.dados.requestToken;
+        return csrfToken;
+      })
+      .finally(() => {
+        csrfTokenRequest = null;
+      });
+  }
+
+  return csrfTokenRequest;
+}
+
+function processarFila(error?: unknown): void {
   failedQueue.forEach(({ resolve, reject, config }) => {
     if (error) {
       reject(error);
       return;
     }
 
-    config.headers = config.headers ?? {};
-    config.headers.Authorization = `Bearer ${accessToken}`;
     resolve(api(config));
   });
 
   failedQueue = [];
-};
+}
 
-const refreshAccessToken = async (): Promise<string> => {
-  const refreshToken = authStorage.getRefreshToken();
+async function renovarSessao(): Promise<void> {
+  await api.post("/Auth/refresh-token");
+}
 
-  if (!refreshToken) {
-    throw new Error("Refresh Token não encontrado.");
-  }
-
-  const { data } = await api.post(
-    "/Auth/refresh-token",
-    { refreshToken }
-  );
-
-  const newTokens = data.dados;
-  authStorage.salvarTokens(
-    newTokens.accessToken,
-    newTokens.refreshToken
-  );
-
-  return newTokens.accessToken;
-};
-
-export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "/api/v1",
-  headers: {
-    "Content-Type": "application/json",
-  },
-});
-
-api.interceptors.request.use((config) => {
-  const token = authStorage.getAccessToken();
-
-  if (token && config.headers) {
-    config.headers.Authorization = `Bearer ${token}`;
+api.interceptors.request.use(async (config) => {
+  const method = config.method?.toLowerCase();
+  if (method && !["get", "head", "options"].includes(method)) {
+    config.headers.set("X-CSRF-TOKEN", await obterCsrfToken());
   }
 
   return config;
@@ -73,12 +83,9 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
-    const originalRequest =
-      error.config as
-        | (InternalAxiosRequestConfig & {
-            _retry?: boolean;
-          })
-        | undefined;
+    const originalRequest = error.config as
+      | (InternalAxiosRequestConfig & { _retry?: boolean })
+      | undefined;
 
     const url = originalRequest?.url ?? "";
     const isAuthEndpoint =
@@ -95,6 +102,8 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
+    originalRequest._retry = true;
+
     if (isRefreshing) {
       return new Promise((resolve, reject) => {
         failedQueue.push({
@@ -105,22 +114,14 @@ api.interceptors.response.use(
       });
     }
 
-    originalRequest._retry = true;
     isRefreshing = true;
 
     try {
-      const accessToken = await refreshAccessToken();
-
-      if (originalRequest.headers) {
-        originalRequest.headers.Authorization = `Bearer ${accessToken}`;
-      }
-
-      processQueue(null, accessToken);
-
+      await renovarSessao();
+      processarFila();
       return api(originalRequest);
     } catch (refreshError) {
-      processQueue(refreshError, undefined);
-      authStorage.limpar();
+      processarFila(refreshError);
 
       if (window.location.pathname !== "/login") {
         window.location.assign("/login");
