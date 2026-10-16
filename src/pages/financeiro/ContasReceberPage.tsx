@@ -5,9 +5,15 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { CrudPage } from "../../components/crud/PaginaCrud";
+import { useAuthStore } from "../../feature/auth/store/auth-store";
 import { clienteService } from "../../services/clienteService";
 import { financeiroService } from "../../services/financeiroService";
-import { StatusContaReceber, type Cliente, type ContaReceber } from "../../types";
+import {
+  PerfilUsuario,
+  StatusContaReceber,
+  type Cliente,
+  type ContaReceber,
+} from "../../types";
 
 import { HistoricoContaModal } from "./components/HistoricoContaModal";
 import { NovaContaReceberModal } from "./components/NovaContaReceberModal";
@@ -45,6 +51,9 @@ const obterStatusTexto = (status: number) => {
 };
 
 export function ContasReceberPage() {
+  const ehAdministrador = useAuthStore(
+    (state) => state.usuario?.perfil === PerfilUsuario.Administrador
+  );
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [contas, setContas] = useState<ContaReceber[]>([]);
   const [termoBuscaCliente, setTermoBuscaCliente] = useState("");
@@ -180,7 +189,7 @@ export function ContasReceberPage() {
       <CrudPage
         title="Contas a receber"
         description="Acompanhe recebimentos, parcelas e pagamentos de clientes."
-        primaryAction={
+        primaryAction={ehAdministrador ? (
           <button
             type="button"
             onClick={() => setModalNovaAberta(true)}
@@ -189,7 +198,7 @@ export function ContasReceberPage() {
             <Plus size={17} />
             Nova conta
           </button>
-        }
+        ) : undefined}
         summaryCards={summaryCards}
         filters={
           <div className="grid gap-3 md:grid-cols-[1.5fr_0.9fr_0.9fr_0.9fr]">
@@ -315,7 +324,7 @@ export function ContasReceberPage() {
       </CrudPage>
 
       <NovaContaReceberModal
-        aberto={modalNovaAberta}
+        aberto={ehAdministrador && modalNovaAberta}
         clientes={clientes}
         onClose={() => setModalNovaAberta(false)}
         onContaCriada={handleNovaConta}

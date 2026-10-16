@@ -19,6 +19,8 @@ import { ModalBase } from "../components/ModalBase";
 import { Paginacao } from "../components/Paginacao";
 
 import { useCaixaStore } from "../feature/caixa/store/caixa-store";
+import { useAuthStore } from "../feature/auth/store/auth-store";
+import { PerfilUsuario } from "../types";
 
 import { DetalhesVendaModal } from "../feature/venda/components/DetalhesVendaModal";
 
@@ -77,6 +79,10 @@ function obterDescricaoStatus(
 }
 
 export function VendasPage() {
+  const ehAdministrador = useAuthStore(
+    (state) => state.usuario?.perfil === PerfilUsuario.Administrador
+  );
+
   const caixaAtual = useCaixaStore(
     (state) => state.caixaAtual
   );
@@ -337,6 +343,7 @@ export function VendasPage() {
 
   function handleSolicitarCancelamento() {
     if (
+      !ehAdministrador ||
       !vendaSelecionada ||
       vendaSelecionada.status ===
         StatusVenda.Cancelada ||
@@ -358,6 +365,7 @@ export function VendasPage() {
 
   async function handleConfirmarCancelamento() {
     if (
+      !ehAdministrador ||
       !vendaSelecionada ||
       vendaSelecionada.status ===
         StatusVenda.Cancelada ||
@@ -813,7 +821,7 @@ export function VendasPage() {
         onImprimir={
           handleImprimirVenda
         }
-        exibirCancelar
+        exibirCancelar={ehAdministrador}
         onCancelar={
           handleSolicitarCancelamento
         }

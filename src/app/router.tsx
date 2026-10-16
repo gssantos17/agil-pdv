@@ -1,10 +1,14 @@
+import { useEffect } from "react";
+
 import {
   Navigate,
+  Outlet,
   Route,
   Routes,
 } from "react-router-dom";
 
 import { useAuthStore } from "../feature/auth/store/auth-store";
+import { PerfilUsuario } from "../types";
 
 import { MainLayout } from "../layouts/MainLayout";
 
@@ -23,10 +27,36 @@ import { RelatoriosPage } from "../pages/RelatoriosPage";
 import { UsuariosPage } from "../pages/usuarios/UsuariosPage";
 import { VendasPage } from "../pages/VendasPage";
 
+function RotaAdministrador() {
+  const perfil = useAuthStore((state) => state.usuario?.perfil);
+
+  return perfil === PerfilUsuario.Administrador
+    ? <Outlet />
+    : <Navigate to="/" replace />;
+}
+
 export function AppRouter() {
   const autenticado = useAuthStore(
     (state) => state.autenticado
   );
+  const sessaoInicializada = useAuthStore(
+    (state) => state.sessaoInicializada
+  );
+
+  useEffect(() => {
+    void useAuthStore.getState().carregarSessao();
+  }, []);
+
+  if (!sessaoInicializada) {
+    return (
+      <div
+        role="status"
+        className="flex min-h-screen items-center justify-center text-sm text-[var(--text-muted)]"
+      >
+        Verificando sessão...
+      </div>
+    );
+  }
 
   return (
     <Routes>
@@ -81,29 +111,31 @@ export function AppRouter() {
           element={<VendasPage />}
         />
 
-        <Route
-          path="fornecedores"
-          element={<FornecedoresPage />}
-        />
+        <Route element={<RotaAdministrador />}>
+          <Route
+            path="fornecedores"
+            element={<FornecedoresPage />}
+          />
 
-        <Route
-          path="usuarios"
-          element={<UsuariosPage />}
-        />
+          <Route
+            path="usuarios"
+            element={<UsuariosPage />}
+          />
+
+          <Route
+            path="financeiro/contas-pagar"
+            element={<ContasPagarPage />}
+          />
+
+          <Route
+            path="financeiro/historico"
+            element={<HistoricoFinanceiroPage />}
+          />
+        </Route>
 
         <Route
           path="financeiro/contas-receber"
           element={<ContasReceberPage />}
-        />
-
-        <Route
-          path="financeiro/contas-pagar"
-          element={<ContasPagarPage />}
-        />
-
-        <Route
-          path="financeiro/historico"
-          element={<HistoricoFinanceiroPage />}
         />
 
         <Route

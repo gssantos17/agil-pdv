@@ -13,8 +13,9 @@ import {
 
 import { ModalBase } from "../../../components/ModalBase";
 import { clienteService } from "../../../services/clienteService";
+import { useAuthStore } from "../../auth/store/auth-store";
 
-import type { Cliente } from "../../../types";
+import { PerfilUsuario, type Cliente } from "../../../types";
 
 import { CadastroRapidoClienteModal } from "./CadastroRapidoClienteModal";
 
@@ -45,6 +46,10 @@ export function SelecionarClienteModal({
   onClose,
   onSelecionar,
 }: SelecionarClienteModalProps) {
+  const ehAdministrador = useAuthStore(
+    (state) => state.usuario?.perfil === PerfilUsuario.Administrador
+  );
+
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [termo, setTermo] = useState("");
@@ -154,17 +159,19 @@ export function SelecionarClienteModal({
         icon={UsersRound}
         footer={
           <>
-            <button
-              type="button"
-              onClick={() =>
-                setModalCadastroRapidoAberto(true)
-              }
-              disabled={loading}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold text-[var(--text-strong)] transition hover:bg-[var(--surface-secondary)] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <UserPlus size={17} />
-              Cadastro rápido
-            </button>
+            {ehAdministrador && (
+              <button
+                type="button"
+                onClick={() =>
+                  setModalCadastroRapidoAberto(true)
+                }
+                disabled={loading}
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold text-[var(--text-strong)] transition hover:bg-[var(--surface-secondary)] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <UserPlus size={17} />
+                Cadastro rápido
+              </button>
+            )}
 
             <button
               type="button"
@@ -338,7 +345,7 @@ export function SelecionarClienteModal({
       </ModalBase>
 
       <CadastroRapidoClienteModal
-        aberto={modalCadastroRapidoAberto}
+        aberto={ehAdministrador && modalCadastroRapidoAberto}
         onClose={() =>
           setModalCadastroRapidoAberto(false)
         }

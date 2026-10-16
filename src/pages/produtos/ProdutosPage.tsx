@@ -6,11 +6,17 @@ import { EditarProdutoModal } from "../../feature/produto/components/EditarProdu
 import { MovimentarEstoqueModal } from "../../feature/produto/components/MovimentarEstoqueModal";
 import { NovoProdutoModal } from "../../feature/produto/components/NovoProdutoModal";
 import { useProdutos } from "../../feature/produto/hooks/useProdutos";
+import { useAuthStore } from "../../feature/auth/store/auth-store";
+import { PerfilUsuario } from "../../types";
 
 import { ProdutosFiltros } from "./components/ProdutosFiltros";
 import { ProdutosTabela } from "./components/ProdutosTabela";
 
 export function ProdutosPage() {
+  const ehAdministrador = useAuthStore(
+    (state) => state.usuario?.perfil === PerfilUsuario.Administrador
+  );
+
   const {
     busca,
     setBusca,
@@ -62,7 +68,7 @@ export function ProdutosPage() {
       <CrudPage
         title="Produtos"
         description="Gerencie o catálogo, o estoque e os preços."
-        primaryAction={
+        primaryAction={ehAdministrador ? (
           <button
             type="button"
             onClick={() => setModalNovoProdutoAberto(true)}
@@ -71,7 +77,7 @@ export function ProdutosPage() {
             <Plus size={17} />
             Novo produto
           </button>
-        }
+        ) : undefined}
         summaryCards={summaryCards}
         filters={
           <ProdutosFiltros
@@ -104,22 +110,23 @@ export function ProdutosPage() {
         <ProdutosTabela
           produtos={produtos}
           loading={loading}
-          onEditar={setProdutoSelecionado}
-          onAlterarStatus={abrirConfirmacaoStatus}
-          onAtualizarEstoque={setProdutoEstoqueSelecionado}
-          onDetalhes={setProdutoSelecionado}
+          podeGerenciar={ehAdministrador}
+          onEditar={ehAdministrador ? setProdutoSelecionado : undefined}
+          onAlterarStatus={ehAdministrador ? abrirConfirmacaoStatus : undefined}
+          onAtualizarEstoque={ehAdministrador ? setProdutoEstoqueSelecionado : undefined}
+          onDetalhes={ehAdministrador ? setProdutoSelecionado : undefined}
         />
       </CrudPage>
 
       <NovoProdutoModal
-        aberto={modalNovoProdutoAberto}
+        aberto={ehAdministrador && modalNovoProdutoAberto}
         onClose={() => setModalNovoProdutoAberto(false)}
         categorias={categorias}
         onProdutoCadastrado={handleProdutoCadastrado}
       />
 
       <EditarProdutoModal
-        aberto={produtoSelecionado !== null}
+        aberto={ehAdministrador && produtoSelecionado !== null}
         produto={produtoSelecionado}
         onClose={() => setProdutoSelecionado(null)}
         categorias={categorias}
@@ -127,7 +134,7 @@ export function ProdutosPage() {
       />
 
       <ConfirmStatusModal
-        aberto={produtoStatusSelecionado !== null}
+        aberto={ehAdministrador && produtoStatusSelecionado !== null}
         titulo={produtoStatusSelecionado?.novoStatus ? "Ativar produto" : "Desativar produto"}
         descricao={
           produtoStatusSelecionado?.novoStatus
@@ -144,7 +151,7 @@ export function ProdutosPage() {
       />
 
       <MovimentarEstoqueModal
-        aberto={produtoEstoqueSelecionado !== null}
+        aberto={ehAdministrador && produtoEstoqueSelecionado !== null}
         produto={produtoEstoqueSelecionado}
         onClose={() => setProdutoEstoqueSelecionado(null)}
         onEstoqueAtualizado={handleEstoqueAtualizado}

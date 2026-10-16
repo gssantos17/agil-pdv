@@ -26,7 +26,7 @@ const processQueue = (
 
     config.headers = config.headers ?? {};
     config.headers.Authorization = `Bearer ${accessToken}`;
-    resolve(axios(config));
+    resolve(api(config));
   });
 
   failedQueue = [];
@@ -39,8 +39,8 @@ const refreshAccessToken = async (): Promise<string> => {
     throw new Error("Refresh Token não encontrado.");
   }
 
-  const { data } = await axios.post(
-    `${import.meta.env.VITE_API_URL}/Auth/refresh-token`,
+  const { data } = await api.post(
+    "/Auth/refresh-token",
     { refreshToken }
   );
 
@@ -54,7 +54,7 @@ const refreshAccessToken = async (): Promise<string> => {
 };
 
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: import.meta.env.VITE_API_URL || "/api/v1",
   headers: {
     "Content-Type": "application/json",
   },

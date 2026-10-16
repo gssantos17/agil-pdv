@@ -5,7 +5,8 @@ import type { Cliente } from "../../../types";
 interface ClientesTabelaProps {
   clientes: Cliente[];
   onResumo: (cliente: Cliente) => void;
-  onEditar: (cliente: Cliente) => void;
+  onEditar?: (cliente: Cliente) => void;
+  ehAdministrador: boolean;
 }
 
 function formatarCpfCnpj(valor?: string | null) {
@@ -48,6 +49,7 @@ export function ClientesTabela({
   clientes,
   onResumo,
   onEditar,
+  ehAdministrador,
 }: ClientesTabelaProps) {
   return (
     <div className="overflow-x-auto">
@@ -107,14 +109,16 @@ export function ClientesTabela({
                     Resumo
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => onEditar(cliente)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface)]"
-                  >
-                    <PencilLine size={12} />
-                    Editar
-                  </button>
+                  {ehAdministrador && onEditar && (
+                    <button
+                      type="button"
+                      onClick={() => onEditar(cliente)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface)]"
+                    >
+                      <PencilLine size={12} />
+                      Editar
+                    </button>
+                  )}
                 </div>
               </td>
             </tr>

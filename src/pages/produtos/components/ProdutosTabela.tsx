@@ -5,10 +5,11 @@ import type { Produto } from "../../../types";
 interface ProdutosTabelaProps {
   produtos: Produto[];
   loading: boolean;
-  onEditar: (produto: Produto) => void;
-  onAlterarStatus: (produto: Produto) => void;
-  onAtualizarEstoque: (produto: Produto) => void;
-  onDetalhes: (produto: Produto) => void;
+  podeGerenciar: boolean;
+  onEditar?: (produto: Produto) => void;
+  onAlterarStatus?: (produto: Produto) => void;
+  onAtualizarEstoque?: (produto: Produto) => void;
+  onDetalhes?: (produto: Produto) => void;
 }
 
 const formatarCodigo = (codigo: string | null | undefined) => codigo ?? "-";
@@ -22,6 +23,7 @@ const getStatusLabel = (ativo: boolean) => (ativo ? "Ativo" : "Inativo");
 export function ProdutosTabela({
   produtos,
   loading,
+  podeGerenciar,
   onEditar,
   onAlterarStatus,
   onAtualizarEstoque,
@@ -39,20 +41,22 @@ export function ProdutosTabela({
               <th className="px-4 py-3 font-medium">Preço</th>
               <th className="px-4 py-3 font-medium">Estoque</th>
               <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 text-center font-medium">Ações</th>
+              {podeGerenciar && (
+                <th className="px-4 py-3 text-center font-medium">Ações</th>
+              )}
             </tr>
           </thead>
 
           <tbody className="divide-y divide-[var(--border)] bg-[var(--surface)]">
             {loading ? (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-[var(--text-muted)]">
+                <td colSpan={podeGerenciar ? 7 : 6} className="px-4 py-8 text-center text-[var(--text-muted)]">
                   Carregando produtos...
                 </td>
               </tr>
             ) : produtos.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-[var(--text-muted)]">
+                <td colSpan={podeGerenciar ? 7 : 6} className="px-4 py-8 text-center text-[var(--text-muted)]">
                   Nenhum produto encontrado.
                 </td>
               </tr>
@@ -94,42 +98,52 @@ export function ProdutosTabela({
                       {getStatusLabel(produto.ativo)}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center justify-center gap-2">
-                      <button
-                        type="button"
-                        title="Detalhes"
-                        onClick={() => onDetalhes(produto)}
-                        className="rounded-md border border-[var(--border)] bg-[var(--surface-secondary)] p-2 text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface)]"
-                      >
-                        <Tag size={15} />
-                      </button>
-                      <button
-                        type="button"
-                        title="Editar"
-                        onClick={() => onEditar(produto)}
-                        className="rounded-md border border-[var(--border)] bg-[var(--surface-secondary)] p-2 text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface)]"
-                      >
-                        <PencilLine size={15} />
-                      </button>
-                      <button
-                        type="button"
-                        title={produto.ativo ? "Inativar" : "Ativar"}
-                        onClick={() => onAlterarStatus(produto)}
-                        className="rounded-md border border-[var(--border)] bg-[var(--surface-secondary)] p-2 text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface)]"
-                      >
-                        {produto.ativo ? <Power size={15} /> : <RotateCcw size={15} />}
-                      </button>
-                      <button
-                        type="button"
-                        title="Estoque"
-                        onClick={() => onAtualizarEstoque(produto)}
-                        className="rounded-md border border-[var(--border)] bg-[var(--surface-secondary)] p-2 text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface)]"
-                      >
-                        <Activity size={15} />
-                      </button>
-                    </div>
-                  </td>
+                  {podeGerenciar && (
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-center gap-2">
+                        {onDetalhes && (
+                          <button
+                            type="button"
+                            title="Detalhes"
+                            onClick={() => onDetalhes(produto)}
+                            className="rounded-md border border-[var(--border)] bg-[var(--surface-secondary)] p-2 text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface)]"
+                          >
+                            <Tag size={15} />
+                          </button>
+                        )}
+                        {onEditar && (
+                          <button
+                            type="button"
+                            title="Editar"
+                            onClick={() => onEditar(produto)}
+                            className="rounded-md border border-[var(--border)] bg-[var(--surface-secondary)] p-2 text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface)]"
+                          >
+                            <PencilLine size={15} />
+                          </button>
+                        )}
+                        {onAlterarStatus && (
+                          <button
+                            type="button"
+                            title={produto.ativo ? "Inativar" : "Ativar"}
+                            onClick={() => onAlterarStatus(produto)}
+                            className="rounded-md border border-[var(--border)] bg-[var(--surface-secondary)] p-2 text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface)]"
+                          >
+                            {produto.ativo ? <Power size={15} /> : <RotateCcw size={15} />}
+                          </button>
+                        )}
+                        {onAtualizarEstoque && (
+                          <button
+                            type="button"
+                            title="Estoque"
+                            onClick={() => onAtualizarEstoque(produto)}
+                            className="rounded-md border border-[var(--border)] bg-[var(--surface-secondary)] p-2 text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface)]"
+                          >
+                            <Activity size={15} />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))
             )}

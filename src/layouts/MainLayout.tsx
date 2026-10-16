@@ -70,6 +70,7 @@ const menuGroups = [
         label: "Fornecedores",
         path: "/fornecedores",
         icon: Building2,
+        adminOnly: true,
       },
     ],
   },
@@ -85,11 +86,13 @@ const menuGroups = [
         label: "Contas a pagar",
         path: "/financeiro/contas-pagar",
         icon: ReceiptText,
+        adminOnly: true,
       },
       {
         label: "Histórico financeiro",
         path: "/financeiro/historico",
         icon: CircleDollarSign,
+        adminOnly: true,
       },
     ],
   },
@@ -100,6 +103,7 @@ const menuGroups = [
         label: "Usuários",
         path: "/usuarios",
         icon: Users,
+        adminOnly: true,
       },
     ],
   },
@@ -168,6 +172,16 @@ export function MainLayout() {
   const nomeOperador = usuario?.nome ?? "Operador";
   const nomePerfil = obterNomePerfil(usuario?.perfil);
   const iniciais = obterIniciais(usuario?.nome);
+  const gruposVisiveis = menuGroups
+    .map((grupo) => ({
+      ...grupo,
+      items: grupo.items.filter(
+        (item) =>
+          !("adminOnly" in item && item.adminOnly) ||
+          usuario?.perfil === PerfilUsuario.Administrador
+      ),
+    }))
+    .filter((grupo) => grupo.items.length > 0);
 
   async function handleLogout() {
     if (saindo) {
@@ -278,7 +292,7 @@ export function MainLayout() {
         >
           <div className="flex h-full flex-col p-4">
             <nav className="space-y-5 overflow-y-auto pb-4">
-              {menuGroups.map((grupo) => (
+              {gruposVisiveis.map((grupo) => (
                 <div key={grupo.label} className="space-y-2">
                   <p className="px-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-muted)]">
                     {grupo.label}

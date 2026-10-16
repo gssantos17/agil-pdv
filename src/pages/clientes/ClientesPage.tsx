@@ -7,11 +7,17 @@ import { MovimentacoesClienteModal } from "../../feature/cliente/components/Movi
 import { NovoClienteModal } from "../../feature/cliente/components/NovoClienteModal";
 import { ResumoClienteModal } from "../../feature/cliente/components/ResumoClienteModal";
 import { useClientes } from "../../feature/cliente/hooks/useClientes";
+import { useAuthStore } from "../../feature/auth/store/auth-store";
+import { PerfilUsuario } from "../../types";
 
 import { ClientesFiltros } from "./components/ClientesFiltros";
 import { ClientesTabela } from "./components/ClientesTabela";
 
 export function ClientesPage() {
+  const ehAdministrador = useAuthStore(
+    (state) => state.usuario?.perfil === PerfilUsuario.Administrador
+  );
+
   const {
     busca,
     setBusca,
@@ -59,7 +65,7 @@ export function ClientesPage() {
       <CrudPage
         title="Clientes"
         description="Gerencie os clientes, limites de crédito e o relacionamento comercial."
-        primaryAction={
+        primaryAction={ehAdministrador ? (
           <button
             type="button"
             onClick={() => setModalNovoAberto(true)}
@@ -68,7 +74,7 @@ export function ClientesPage() {
             <Plus size={17} />
             Novo cliente
           </button>
-        }
+        ) : undefined}
         summaryCards={summaryCards}
         filters={
           <ClientesFiltros
@@ -90,7 +96,8 @@ export function ClientesPage() {
         <ClientesTabela
           clientes={clientes}
           onResumo={(cliente) => setClienteResumo(cliente)}
-          onEditar={(cliente) => setClienteSelecionado(cliente)}
+          onEditar={ehAdministrador ? (cliente) => setClienteSelecionado(cliente) : undefined}
+          ehAdministrador={ehAdministrador}
         />
       </CrudPage>
 
@@ -99,45 +106,46 @@ export function ClientesPage() {
         cliente={clienteResumo}
         onClose={() => setClienteResumo(null)}
         onEditar={() => {
-          if (clienteResumo) {
+          if (ehAdministrador && clienteResumo) {
             setClienteSelecionado(clienteResumo);
           }
         }}
         onMovimentarSaldo={() => {
-          if (clienteResumo) {
+          if (ehAdministrador && clienteResumo) {
             setMovimentacaoCliente(clienteResumo);
             setClienteResumo(null);
           }
         }}
         onVerMovimentacoes={() => {
-          if (clienteResumo) {
+          if (ehAdministrador && clienteResumo) {
             setMostrarMovimentacoes(clienteResumo);
             setClienteResumo(null);
           }
         }}
+        ehAdministrador={ehAdministrador}
       />
 
       <MovimentarSaldoClienteModal
-        aberto={movimentacaoCliente !== null}
+        aberto={ehAdministrador && movimentacaoCliente !== null}
         cliente={movimentacaoCliente}
         onClose={() => setMovimentacaoCliente(null)}
         onMovimentado={handleMovimentacaoCliente}
       />
 
       <MovimentacoesClienteModal
-        aberto={mostrarMovimentacoes !== null}
+        aberto={ehAdministrador && mostrarMovimentacoes !== null}
         cliente={mostrarMovimentacoes}
         onClose={() => setMostrarMovimentacoes(null)}
       />
 
       <NovoClienteModal
-        aberto={modalNovoAberto}
+        aberto={ehAdministrador && modalNovoAberto}
         onClose={() => setModalNovoAberto(false)}
         onClienteCadastrado={handleClienteCadastrado}
       />
 
       <EditarClienteModal
-        aberto={clienteSelecionado !== null}
+        aberto={ehAdministrador && clienteSelecionado !== null}
         cliente={clienteSelecionado}
         onClose={() => setClienteSelecionado(null)}
         onClienteAtualizado={handleClienteAtualizado}

@@ -56,6 +56,7 @@ interface ResumoClienteModalProps {
   onEditar: () => void;
   onMovimentarSaldo: () => void;
   onVerMovimentacoes?: () => void;
+  ehAdministrador: boolean;
 }
 
 export function ResumoClienteModal({
@@ -65,6 +66,7 @@ export function ResumoClienteModal({
   onEditar,
   onMovimentarSaldo,
   onVerMovimentacoes,
+  ehAdministrador,
 }: ResumoClienteModalProps) {
   if (!cliente) {
     return null;
@@ -88,38 +90,40 @@ export function ResumoClienteModal({
             Fechar
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              if (onVerMovimentacoes) {
-                onVerMovimentacoes();
-              }
-            }}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-2.5 text-sm font-semibold text-[var(--text-strong)] transition hover:bg-[var(--surface)]"
-          >
-            Movimentações
-          </button>
+          {ehAdministrador && onVerMovimentacoes && (
+            <button
+              type="button"
+              onClick={onVerMovimentacoes}
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-2.5 text-sm font-semibold text-[var(--text-strong)] transition hover:bg-[var(--surface)]"
+            >
+              Movimentações
+            </button>
+          )}
 
-          <button
-            type="button"
-            onClick={onMovimentarSaldo}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300"
-          >
-            <TrendingUp size={16} />
-            Movimentar
-          </button>
+          {ehAdministrador && (
+            <>
+              <button
+                type="button"
+                onClick={onMovimentarSaldo}
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300"
+              >
+                <TrendingUp size={16} />
+                Movimentar
+              </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              onEditar();
-            }}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-slate-200 dark:text-slate-900 dark:hover:bg-white"
-          >
-            <PencilLine size={16} />
-            Editar
-          </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onEditar();
+                }}
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-slate-200 dark:text-slate-900 dark:hover:bg-white"
+              >
+                <PencilLine size={16} />
+                Editar
+              </button>
+            </>
+          )}
         </div>
       }
     >

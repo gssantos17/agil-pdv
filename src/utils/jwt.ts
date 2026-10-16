@@ -63,6 +63,10 @@ export function obterUsuarioDoToken(
       decodificarBase64Url(partes[1])
     ) as JwtPayload;
 
+    if (typeof payload.exp === "number" && payload.exp <= Date.now() / 1000) {
+      return null;
+    }
+
     const id = Number(payload[CLAIM_ID]);
 
     if (!Number.isFinite(id)) {

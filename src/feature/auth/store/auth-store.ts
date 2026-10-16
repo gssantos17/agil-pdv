@@ -14,11 +14,12 @@ interface AuthState {
   autenticado: boolean;
   usuario: UsuarioSessao | null;
   loading: boolean;
+  sessaoInicializada: boolean;
 
   login: (request: LoginRequest) => Promise<void>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
-  carregarSessao: () => void;
+  carregarSessao: () => Promise<void>;
 }
 
 function resolverSessaoAtual(): {
@@ -40,6 +41,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   autenticado: estadoInicial.autenticado,
   usuario: estadoInicial.usuario,
   loading: false,
+  sessaoInicializada: false,
 
   async login(request) {
     set({ loading: true });
@@ -99,11 +101,48 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   carregarSessao() {
-    const sessao = resolverSessaoAtual();
+    return (async () => {
+      const sessao = resolverSessaoAtual();
 
-    set({
-      autenticado: sessao.autenticado,
-      usuario: sessao.usuario,
-    });
+      if (sessao.autenticado) {
+        set({
+          autenticado: true,
+          usuario: sessao.usuario,
+          sessaoInicializada: true,
+        });
+        return;
+      }
+
+      if (!authStorage.getRefreshToken()) {
+        set({
+          autenticado: false,
+          usuario: null,
+          sessaoInicializada: true,
+        });
+        return;
+      }
+
+      try {
+        const response = await authService.refreshToken();
+        const usuario = obterUsuarioDoToken(response.accessToken);
+
+        if (!usuario) {
+          throw new Error("O token renovado não contém uma sessão válida.");
+        }
+
+        set({
+          autenticado: true,
+          usuario,
+          sessaoInicializada: true,
+        });
+      } catch {
+        authStorage.limpar();
+        set({
+          autenticado: false,
+          usuario: null,
+          sessaoInicializada: true,
+        });
+      }
+    })();
   },
 }));
