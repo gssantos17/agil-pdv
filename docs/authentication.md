@@ -2,7 +2,7 @@
 
 The frontend authenticates with the API using HttpOnly access and refresh cookies. JavaScript never reads or stores either token. The user profile returned by the API is held in memory only.
 
-The API also uses antiforgery validation for state-changing requests authenticated with cookies, and for login, refresh, and logout. The frontend obtains a request token from `GET /api/v1/auth/csrf-token` and sends it as `X-CSRF-TOKEN`; the API client does this automatically. Existing non-browser clients using only an `Authorization: Bearer` header are not subject to cookie CSRF validation.
+The API also uses antiforgery validation for state-changing requests authenticated with cookies, and for login, refresh, and logout. The frontend obtains a request token from `GET /api/v1/auth/csrf-token` and sends it as `X-CSRF-TOKEN`; the API client does this automatically. It invalidates the cached token after login/logout and retries a request once with a fresh token if the API returns `CSRF_INVALIDO`. Existing non-browser clients using only an `Authorization: Bearer` header are not subject to cookie CSRF validation.
 
 At startup, the app requests `GET /api/v1/auth/session`. If the access cookie expired, the API client uses the refresh cookie and retries the request. Logging out revokes the refresh token and expires both authentication cookies.
 

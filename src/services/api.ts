@@ -12,7 +12,7 @@ interface CsrfTokenResponse {
 interface PendingRequest {
   resolve: (value: unknown) => void;
   reject: (reason?: unknown) => void;
-  config: InternalAxiosRequestConfig & { _retry?: boolean };
+  config: InternalAxiosRequestConfig & { _retry?: boolean; _csrfRetry?: boolean };
 }
 
 const apiBaseUrl = import.meta.env.VITE_API_URL || "/api/v1";
@@ -54,6 +54,11 @@ async function obterCsrfToken(): Promise<string> {
   return csrfTokenRequest;
 }
 
+export function invalidarTokenCsrf(): void {
+  csrfToken = null;
+  csrfTokenRequest = null;
+}
+
 function processarFila(error?: unknown): void {
   failedQueue.forEach(({ resolve, reject, config }) => {
     if (error) {
@@ -84,8 +89,28 @@ api.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
     const originalRequest = error.config as
-      | (InternalAxiosRequestConfig & { _retry?: boolean })
+      | (InternalAxiosRequestConfig & { _retry?: boolean; _csrfRetry?: boolean })
       | undefined;
+
+    const responseBody: unknown = error.response?.data;
+    const codigoErro =
+      typeof responseBody === "object" &&
+      responseBody !== null &&
+      "codigoErro" in responseBody &&
+      typeof responseBody.codigoErro === "string"
+        ? responseBody.codigoErro
+        : undefined;
+
+    if (
+      originalRequest &&
+      error.response?.status === 400 &&
+      codigoErro === "CSRF_INVALIDO" &&
+      !originalRequest._csrfRetry
+    ) {
+      originalRequest._csrfRetry = true;
+      invalidarTokenCsrf();
+      return api(originalRequest);
+    }
 
     const url = originalRequest?.url ?? "";
     const isAuthEndpoint =

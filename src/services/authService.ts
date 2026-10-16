@@ -1,4 +1,4 @@
-import { api } from "./api";
+import { api, invalidarTokenCsrf } from "./api";
 
 import type {
   ApiResponse,
@@ -17,6 +17,7 @@ export const authService = {
       request
     );
 
+    invalidarTokenCsrf();
     return data.dados;
   },
 
@@ -36,6 +37,10 @@ export const authService = {
   },
 
   async logout(): Promise<void> {
-    await api.post("/Auth/logout");
+    try {
+      await api.post("/Auth/logout");
+    } finally {
+      invalidarTokenCsrf();
+    }
   },
 };
