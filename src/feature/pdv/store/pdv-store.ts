@@ -14,10 +14,13 @@ import {
 } from "../../../types";
 
 import {
+  ajustarPagamentosAoTotal,
   calcularSubtotal,
   calcularTotalPago,
+  deCentavos,
   limitarDescontoAoSubtotal,
   normalizarQuantidade,
+  paraCentavos,
 } from "../../../domain/pdv/calculators";
 
 import {
@@ -260,13 +263,15 @@ export const usePdvStore = create<PdvState>(
     definirDesconto(desconto) {
       const subtotal =
         get().obterSubtotal();
+      const descontoNormalizado =
+        deCentavos(paraCentavos(desconto));
 
       validarDescontoVenda(
-        desconto,
+        descontoNormalizado,
         subtotal
       );
 
-      set({ desconto });
+      set({ desconto: descontoNormalizado });
     },
 
     adicionarPagamento(
@@ -338,9 +343,10 @@ export const usePdvStore = create<PdvState>(
         );
 
       const total =
-        subtotal - get().desconto;
+        paraCentavos(subtotal) -
+        paraCentavos(get().desconto);
 
-      return Math.max(total, 0);
+      return deCentavos(Math.max(total, 0));
     },
 
     obterTotalPago() {
@@ -356,9 +362,12 @@ export const usePdvStore = create<PdvState>(
       const totalVenda =
         get().obterTotal();
 
-      return Math.max(
-        totalPago - totalVenda,
-        0
+      return deCentavos(
+        Math.max(
+          paraCentavos(totalPago) -
+            paraCentavos(totalVenda),
+          0
+        )
       );
     },
 
@@ -395,6 +404,11 @@ export const usePdvStore = create<PdvState>(
         totalPago,
         loading: get().loading,
       });
+      const pagamentosParaFinalizar =
+        ajustarPagamentosAoTotal(
+          pagamentos,
+          totalVenda
+        );
 
       set({ loading: true });
 
@@ -413,7 +427,7 @@ export const usePdvStore = create<PdvState>(
                   item.quantidade,
               })
             ),
-            pagamentos,
+            pagamentos: pagamentosParaFinalizar,
           });
 
         set({

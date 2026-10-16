@@ -1,4 +1,4 @@
-import { ArrowUpRight, BanknoteArrowDown, Plus, ReceiptText, Search } from "lucide-react";
+import { ArrowUpRight, BanknoteArrowDown, Plus, ReceiptText, Search, X } from "lucide-react";
 
 import { useEffect, useMemo, useState } from "react";
 
@@ -43,18 +43,26 @@ const obterStatusTexto = (status: number) => {
 export function ContasPagarPage() {
   const [fornecedores, setFornecedores] = useState<Fornecedor[]>([]);
   const [contas, setContas] = useState<ContaPagar[]>([]);
-  const [termoBuscaFornecedor, setTermoBuscaFornecedor] = useState("");
+  const [termoBusca, setTermoBusca] = useState("");
+  const [fornecedorFiltro, setFornecedorFiltro] = useState("");
   const [statusFiltro, setStatusFiltro] = useState<StatusContaPagar | "todos">("todos");
   const [dataInicio, setDataInicio] = useState("");
   const [dataFim, setDataFim] = useState("");
   const [paginaAtual, setPaginaAtual] = useState(1);
   const [totalRegistros, setTotalRegistros] = useState(0);
+  const [versaoAtualizacao, setVersaoAtualizacao] = useState(0);
   const [loading, setLoading] = useState(true);
   const [modalNovaAberta, setModalNovaAberta] = useState(false);
   const [contaSelecionada, setContaSelecionada] = useState<ContaPagar | null>(null);
   const [contaHistoricoSelecionada, setContaHistoricoSelecionada] = useState<ContaPagar | null>(null);
 
-  const contasFiltradas = useMemo(() => contas, [contas]);
+  const fornecedoresOrdenados = useMemo(
+    () =>
+      [...fornecedores].sort((a, b) =>
+        a.nomeFantasia.localeCompare(b.nomeFantasia, "pt-BR")
+      ),
+    [fornecedores]
+  );
 
   useEffect(() => {
     async function carregarFornecedores() {
@@ -71,6 +79,8 @@ export function ContasPagarPage() {
   }, []);
 
   useEffect(() => {
+    let ativo = true;
+
     async function carregarContas() {
       try {
         setLoading(true);
@@ -78,26 +88,56 @@ export function ContasPagarPage() {
         const response = await financeiroService.listarContasPagar({
           pagina: paginaAtual,
           limite: 10,
-          busca: termoBuscaFornecedor.trim() || undefined,
+          fornecedorId: fornecedorFiltro
+            ? Number(fornecedorFiltro)
+            : undefined,
+          busca: termoBusca.trim() || undefined,
           status: statusFiltro === "todos" ? undefined : statusFiltro,
           dataInicio: dataInicio || undefined,
           dataFim: dataFim || undefined,
         });
 
+        const totalPaginas = Math.max(response.totalPaginas ?? 0, 1);
+        if (paginaAtual > totalPaginas) {
+          setPaginaAtual(totalPaginas);
+          return;
+        }
+
+        if (!ativo) {
+          return;
+        }
+
         setContas(response.dados ?? []);
         setTotalRegistros(response.totalRegistros ?? 0);
       } catch (error) {
+        if (!ativo) {
+          return;
+        }
+
         console.error("Erro ao carregar contas a pagar:", error);
         toast.error("Não foi possível carregar as contas a pagar.");
         setContas([]);
         setTotalRegistros(0);
       } finally {
-        setLoading(false);
+        if (ativo) {
+          setLoading(false);
+        }
       }
     }
 
     void carregarContas();
-  }, [paginaAtual, termoBuscaFornecedor, statusFiltro, dataInicio, dataFim]);
+    return () => {
+      ativo = false;
+    };
+  }, [
+    paginaAtual,
+    termoBusca,
+    fornecedorFiltro,
+    statusFiltro,
+    dataInicio,
+    dataFim,
+    versaoAtualizacao,
+  ]);
 
   const resumo = useMemo(() => {
     const pendentes = contas.filter((conta) => conta.status === StatusContaPagar.Pendente).length;
@@ -105,7 +145,7 @@ export function ContasPagarPage() {
     const valorTotal = contas.reduce((total, conta) => total + conta.valor, 0);
 
     return {
-      total: totalRegistros || contas.length,
+      total: totalRegistros,
       pendentes,
       quitadas,
       valorTotal,
@@ -114,57 +154,62 @@ export function ContasPagarPage() {
 
   const summaryCards = [
     {
-      label: "Total",
+      label: "Resultados",
       value: resumo.total,
-      hint: "Contas registradas",
+      hint: "Contas que correspondem aos filtros",
       icon: ReceiptText,
       tone: "default" as const,
     },
     {
-      label: "Pendentes",
+      label: "Pendentes nesta página",
       value: resumo.pendentes,
-      hint: "A pagar",
+      hint: "Contas exibidas",
       icon: ArrowUpRight,
       tone: "amber" as const,
     },
     {
-      label: "Quitadas",
+      label: "Quitadas nesta página",
       value: resumo.quitadas,
-      hint: "Baixadas",
+      hint: "Contas exibidas",
       icon: BanknoteArrowDown,
       tone: "emerald" as const,
     },
     {
-      label: "Valor total",
+      label: "Valor nesta página",
       value: formatarMoeda(resumo.valorTotal),
-      hint: "Dívida registrada",
+      hint: "Soma das contas exibidas",
       icon: BanknoteArrowDown,
       tone: "red" as const,
     },
   ];
 
-  function handleNovaConta(criada: ContaPagar) {
-    setContas((atual) => [criada, ...atual]);
+  function handleNovaConta() {
     setModalNovaAberta(false);
+    setPaginaAtual(1);
+    setVersaoAtualizacao((atual) => atual + 1);
   }
 
-  function handleBaixaRegistrada(contaAtualizada: ContaPagar) {
-    setContas((atual) =>
-      atual.map((conta) => (conta.id === contaAtualizada.id ? contaAtualizada : conta))
-    );
+  function handleBaixaRegistrada() {
     setContaSelecionada(null);
+    setVersaoAtualizacao((atual) => atual + 1);
     toast.success("Baixa registrada com sucesso.");
   }
 
-  const emptyState = (
-    <>
-      <ReceiptText size={44} className="mb-4 text-[var(--text-muted)]" />
-      <h2 className="text-lg font-semibold text-[var(--text-strong)]">Nenhuma conta a pagar</h2>
-      <p className="mt-2 max-w-md text-sm text-[var(--text-muted)]">
-        Ainda não há pendência cadastrada para o fornecedor selecionado.
-      </p>
-    </>
-  );
+  function limparFiltros() {
+    setTermoBusca("");
+    setFornecedorFiltro("");
+    setStatusFiltro("todos");
+    setDataInicio("");
+    setDataFim("");
+    setPaginaAtual(1);
+  }
+
+  const possuiFiltros =
+    termoBusca.trim() !== "" ||
+    fornecedorFiltro !== "" ||
+    statusFiltro !== "todos" ||
+    dataInicio !== "" ||
+    dataFim !== "";
 
   return (
     <>
@@ -183,7 +228,7 @@ export function ContasPagarPage() {
         }
         summaryCards={summaryCards}
         filters={
-          <div className="w-full max-w-lg">
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[1.5fr_1fr_1fr_1fr_1fr_auto]">
             <div className="relative">
               <Search
                 size={17}
@@ -191,20 +236,95 @@ export function ContasPagarPage() {
               />
               <input
                 type="search"
-                value={termoBuscaFornecedor}
-                onChange={(event) => setTermoBuscaFornecedor(event.target.value)}
-                placeholder="Buscar conta por fornecedor ou descrição"
+                value={termoBusca}
+                onChange={(event) => {
+                  setTermoBusca(event.target.value);
+                  setPaginaAtual(1);
+                }}
+                placeholder="Buscar por descrição ou nº da conta"
+                aria-label="Buscar por descrição ou número da conta"
                 className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] py-2.5 pl-10 pr-3 text-sm text-[var(--text-strong)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)] focus:ring-4 focus:ring-slate-500/10"
               />
             </div>
+
+            <select
+              value={fornecedorFiltro}
+              onChange={(event) => {
+                setFornecedorFiltro(event.target.value);
+                setPaginaAtual(1);
+              }}
+              aria-label="Filtrar por fornecedor"
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-3 py-2.5 text-sm text-[var(--text-strong)] focus:border-[var(--border-strong)] focus:ring-4 focus:ring-slate-500/10"
+            >
+              <option value="">Todos os fornecedores</option>
+              {fornecedoresOrdenados.map((fornecedor) => (
+                <option key={fornecedor.id} value={fornecedor.id}>
+                  {fornecedor.nomeFantasia}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={statusFiltro}
+              onChange={(event) => {
+                const valor = event.target.value;
+                setStatusFiltro(
+                  valor === "todos"
+                    ? "todos"
+                    : (Number(valor) as StatusContaPagar)
+                );
+                setPaginaAtual(1);
+              }}
+              aria-label="Filtrar por status"
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-3 py-2.5 text-sm text-[var(--text-strong)] focus:border-[var(--border-strong)] focus:ring-4 focus:ring-slate-500/10"
+            >
+              <option value="todos">Todos os status</option>
+              <option value={StatusContaPagar.Pendente}>Pendente</option>
+              <option value={StatusContaPagar.Quitado}>Quitado</option>
+            </select>
+
+            <input
+              type="date"
+              value={dataInicio}
+              max={dataFim || undefined}
+              onChange={(event) => {
+                setDataInicio(event.target.value);
+                setPaginaAtual(1);
+              }}
+              aria-label="Vencimento a partir de"
+              title="Vencimento a partir de"
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-3 py-2.5 text-sm text-[var(--text-strong)] focus:border-[var(--border-strong)] focus:ring-4 focus:ring-slate-500/10"
+            />
+
+            <input
+              type="date"
+              value={dataFim}
+              min={dataInicio || undefined}
+              onChange={(event) => {
+                setDataFim(event.target.value);
+                setPaginaAtual(1);
+              }}
+              aria-label="Vencimento até"
+              title="Vencimento até"
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-3 py-2.5 text-sm text-[var(--text-strong)] focus:border-[var(--border-strong)] focus:ring-4 focus:ring-slate-500/10"
+            />
+
+            <button
+              type="button"
+              onClick={limparFiltros}
+              disabled={!possuiFiltros}
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border)] px-3 py-2.5 text-sm font-semibold text-[var(--text)] transition hover:bg-[var(--surface-secondary)] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <X size={16} />
+              Limpar
+            </button>
           </div>
         }
         loading={loading}
-        emptyState={emptyState}
-        totalItems={contasFiltradas.length}
-        currentPage={1}
+        totalItems={totalRegistros}
+        currentPage={paginaAtual}
         itemsPerPage={10}
-        onPageChange={() => undefined}
+        onPageChange={setPaginaAtual}
       >
         <div className="overflow-x-auto">
           <table className="min-w-full border-separate border-spacing-0 text-sm">
@@ -219,7 +339,18 @@ export function ContasPagarPage() {
               </tr>
             </thead>
             <tbody>
-              {contasFiltradas.map((conta) => (
+              {contas.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="px-4 py-12 text-center text-sm text-[var(--text-muted)]"
+                  >
+                    {possuiFiltros
+                      ? "Nenhuma conta corresponde aos filtros informados."
+                      : "Ainda não há conta a pagar cadastrada."}
+                  </td>
+                </tr>
+              ) : contas.map((conta) => (
                 <tr key={conta.id} className="border-t border-[var(--border)] align-middle transition hover:bg-[var(--surface-secondary)]/70">
                   <td className="px-4 py-4 font-medium text-[var(--text-strong)]">{conta.nomeFornecedor ?? "Fornecedor"}</td>
                   <td className="px-4 py-4 text-[var(--text)]">{conta.descricao}</td>

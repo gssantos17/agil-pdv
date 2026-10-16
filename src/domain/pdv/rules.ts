@@ -6,6 +6,7 @@ import {
 
 import {
   normalizarQuantidade,
+  paraCentavos,
   obterPassoQuantidade,
 } from "./calculators";
 
@@ -87,7 +88,10 @@ export function validarFinalizacaoVenda(params: {
     throw new Error("Informe pelo menos uma forma de pagamento.");
   }
 
-  if (params.totalPago < params.totalVenda) {
+  if (
+    paraCentavos(params.totalPago) <
+    paraCentavos(params.totalVenda)
+  ) {
     throw new Error("O valor pago é menor que o total da venda.");
   }
 

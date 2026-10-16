@@ -23,6 +23,11 @@ import {
 import { ModalBase } from "../../../components/ModalBase";
 
 import {
+  deCentavos,
+  paraCentavos,
+} from "../../../domain/pdv/calculators";
+
+import {
   FormaPagamento,
   type CriarPagamentoRequest,
 } from "../../../types";
@@ -195,19 +200,29 @@ export function PagamentoModal({
   );
 
   const totalPagoSemPagamentoSelecionado =
-    totalPago -
-    (pagamentoSelecionado?.valor ?? 0);
+    deCentavos(
+      paraCentavos(totalPago) -
+        paraCentavos(pagamentoSelecionado?.valor ?? 0)
+    );
 
   const valorRestante = Math.max(
-    totalVenda - totalPago,
+    deCentavos(
+      Math.max(
+        paraCentavos(totalVenda) -
+          paraCentavos(totalPago),
+        0
+      )
+    ),
     0
   );
 
   const valorRestanteSemPagamentoSelecionado =
-    Math.max(
-      totalVenda -
-        totalPagoSemPagamentoSelecionado,
-      0
+    deCentavos(
+      Math.max(
+        paraCentavos(totalVenda) -
+          paraCentavos(totalPagoSemPagamentoSelecionado),
+        0
+      )
     );
 
   const valorPagamentoNumero =
@@ -230,19 +245,20 @@ export function PagamentoModal({
       valorRestanteSemPagamentoSelecionado;
 
   const totalComPagamentoAtual =
-    totalPagoSemPagamentoSelecionado +
-    valorPagamentoNumero;
+    paraCentavos(totalPagoSemPagamentoSelecionado) +
+    paraCentavos(valorPagamentoNumero);
 
   const pagamentoAtualCompletaVenda =
     totalVenda > 0 &&
     valorPagamentoValido &&
     crediarioValido &&
     valorPodeUltrapassarRestante &&
-    totalComPagamentoAtual >= totalVenda;
+    totalComPagamentoAtual >= paraCentavos(totalVenda);
 
   const pagamentoJaCompleto =
     totalVenda > 0 &&
-    totalPago >= totalVenda;
+    paraCentavos(totalPago) >=
+      paraCentavos(totalVenda);
 
   const podeFinalizar =
     pagamentoJaCompleto ||
@@ -370,12 +386,12 @@ export function PagamentoModal({
     );
 
     const totalPagoSemPagamentoAtual =
-      totalPago -
-      (pagamentoAtual?.valor ?? 0);
+      paraCentavos(totalPago) -
+      paraCentavos(pagamentoAtual?.valor ?? 0);
 
     const valorRestanteSemPagamentoAtual =
       Math.max(
-        totalVenda -
+        paraCentavos(totalVenda) -
           totalPagoSemPagamentoAtual,
         0
       );
@@ -385,7 +401,8 @@ export function PagamentoModal({
 
     if (
       !podeUltrapassarRestante &&
-      valor > valorRestanteSemPagamentoAtual
+      paraCentavos(valor) >
+        valorRestanteSemPagamentoAtual
     ) {
       setErro(
         "Este pagamento não pode ultrapassar o valor restante da venda."
@@ -418,15 +435,15 @@ export function PagamentoModal({
     );
 
     const totalPagoSemPagamentoAtual =
-      totalPago -
-      (pagamentoExistente?.valor ?? 0);
+      paraCentavos(totalPago) -
+      paraCentavos(pagamentoExistente?.valor ?? 0);
 
     const novoTotalPago =
       totalPagoSemPagamentoAtual +
-      pagamento.valor;
+      paraCentavos(pagamento.valor);
 
     const novoValorRestante = Math.max(
-      totalVenda - novoTotalPago,
+      paraCentavos(totalVenda) - novoTotalPago,
       0
     );
     try {
@@ -436,7 +453,7 @@ export function PagamentoModal({
 
       setValorPagamento(
         formatarValorParaInput(
-          novoValorRestante
+          deCentavos(novoValorRestante)
         )
       );
     } catch (error) {
@@ -461,11 +478,11 @@ export function PagamentoModal({
     );
 
     const totalAposRemocao =
-      totalPago -
-      (pagamentoRemovido?.valor ?? 0);
+      paraCentavos(totalPago) -
+      paraCentavos(pagamentoRemovido?.valor ?? 0);
 
     const restanteAposRemocao = Math.max(
-      totalVenda - totalAposRemocao,
+      paraCentavos(totalVenda) - totalAposRemocao,
       0
     );
 
@@ -475,7 +492,7 @@ export function PagamentoModal({
     ) {
       setValorPagamento(
         formatarValorParaInput(
-          restanteAposRemocao
+          deCentavos(restanteAposRemocao)
         )
       );
     }

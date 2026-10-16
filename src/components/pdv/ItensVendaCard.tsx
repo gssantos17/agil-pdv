@@ -12,6 +12,8 @@ import {
   converterPesoParaNumero,
 } from "../../components/WeightInput";
 
+import { calcularSubtotalItem } from "../../domain/pdv/calculators";
+
 import type { ItemPdv } from "../../feature/pdv/store/pdv-store";
 
 import { UnidadeMedida } from "../../types";
@@ -238,9 +240,7 @@ export const ItensVendaCard = forwardRef<
         <div className="min-h-0 flex-1 overflow-y-auto">
           <div className="divide-y divide-[var(--border)]">
             {itens.map((item) => {
-              const totalItem =
-                item.precoUnitario *
-                item.quantidade;
+              const totalItem = calcularSubtotalItem(item);
 
               const quantidadeEmEdicao =
                 quantidadesEmEdicao[

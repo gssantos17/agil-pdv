@@ -349,6 +349,8 @@ export function PdvPage() {
       toast.error(
         "Não foi possível finalizar a venda."
       );
+
+      throw error;
     }
   }
 

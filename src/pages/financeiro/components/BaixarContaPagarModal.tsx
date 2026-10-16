@@ -1,12 +1,12 @@
 import { CreditCard, LoaderCircle } from "lucide-react";
 
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useState } from "react";
 
 import { useCaixaStore } from "../../../feature/caixa/store/caixa-store";
 import { ModalBase } from "../../../components/ModalBase";
 import { financeiroService } from "../../../services/financeiroService";
 
-import type { ContaPagar } from "../../../types";
+import { OrigemPagamento, type ContaPagar } from "../../../types";
 
 interface BaixarContaPagarModalProps {
   aberto: boolean;
@@ -22,18 +22,19 @@ export function BaixarContaPagarModal({
   onBaixaRegistrada,
 }: BaixarContaPagarModalProps) {
   const caixaAtual = useCaixaStore((state) => state.caixaAtual);
-  const [caixaId, setCaixaId] = useState("");
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const exigeCaixaAberto =
+    conta?.origemPagamento === OrigemPagamento.Caixa;
 
-  useEffect(() => {
-    if (!aberto) {
+  function handleClose() {
+    if (loading) {
       return;
     }
 
-    setCaixaId(caixaAtual ? String(caixaAtual.id) : "");
     setErro(null);
-  }, [aberto, caixaAtual]);
+    onClose();
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -42,12 +43,19 @@ export function BaixarContaPagarModal({
       return;
     }
 
+    if (exigeCaixaAberto && !caixaAtual) {
+      setErro(
+        "Abra um caixa antes de baixar uma conta com pagamento originado do caixa."
+      );
+      return;
+    }
+
     try {
       setLoading(true);
       setErro(null);
 
       const atualizada = await financeiroService.baixarContaPagar(conta.id, {
-        caixaId: caixaId ? Number(caixaId) : null,
+        caixaId: exigeCaixaAberto ? caixaAtual?.id ?? null : null,
       });
 
       onBaixaRegistrada(atualizada);
@@ -63,11 +71,7 @@ export function BaixarContaPagarModal({
   return (
     <ModalBase
       aberto={aberto}
-      onClose={() => {
-        if (!loading) {
-          onClose();
-        }
-      }}
+      onClose={handleClose}
       bloqueado={loading}
       largura="sm"
       titulo="Baixar conta"
@@ -77,7 +81,7 @@ export function BaixarContaPagarModal({
         <>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             disabled={loading}
             className="rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold text-[var(--text)] transition hover:bg-[var(--surface-secondary)] hover:text-[var(--text-strong)] disabled:cursor-not-allowed disabled:opacity-60"
           >
@@ -109,18 +113,42 @@ export function BaixarContaPagarModal({
           <p className="mt-2 text-sm text-[var(--text-muted)]">
             Valor: <span className="font-semibold text-[var(--text-strong)]">R$ {conta ? conta.valor.toFixed(2).replace(".", ",") : "0,00"}</span>
           </p>
+          {conta?.origemPagamento != null && (
+            <p className="mt-2 text-sm text-[var(--text-muted)]">
+              Origem do pagamento:{" "}
+              <span className="font-medium text-[var(--text-strong)]">
+                {conta.origemPagamento === OrigemPagamento.Caixa
+                  ? "Caixa"
+                  : conta.origemPagamento === OrigemPagamento.Banco
+                    ? "Banco"
+                    : "Não identificada"}
+              </span>
+            </p>
+          )}
         </div>
 
-        <div>
-          <label className="mb-2 block text-sm font-medium text-[var(--text-strong)]">Caixa</label>
-          <input
-            type="number"
-            value={caixaId}
-            onChange={(event) => setCaixaId(event.target.value)}
-            placeholder={caixaAtual ? String(caixaAtual.id) : "Opcional"}
-            className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-3 py-2.5 text-sm text-[var(--text-strong)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)] focus:ring-4 focus:ring-slate-500/10"
-          />
-        </div>
+        {exigeCaixaAberto && (
+          <div>
+            <label className="mb-2 block text-sm font-medium text-[var(--text-strong)]">
+              Caixa aberto
+            </label>
+            {caixaAtual ? (
+              <input
+                type="text"
+                value={`Caixa #${caixaAtual.id}`}
+                readOnly
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-3 py-2.5 text-sm text-[var(--text-strong)]"
+              />
+            ) : (
+              <p
+                role="alert"
+                className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-300"
+              >
+                Abra um caixa para registrar a baixa desta conta.
+              </p>
+            )}
+          </div>
+        )}
       </form>
     </ModalBase>
   );

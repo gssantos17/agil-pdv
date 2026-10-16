@@ -17,6 +17,11 @@ import {
 
 import { ModalBase } from "../../../components/ModalBase";
 
+import {
+  deCentavos,
+  paraCentavos,
+} from "../../../domain/pdv/calculators";
+
 import { usePdvStore } from "../store/pdv-store";
 
 interface AplicarDescontoModalProps {
@@ -155,9 +160,12 @@ export function AplicarDescontoModal({
   const descontoInformado =
     converterMoedaParaNumero(valorDesconto);
 
-  const totalComDesconto = Math.max(
-    subtotal - descontoInformado,
-    0
+  const totalComDesconto = deCentavos(
+    Math.max(
+      paraCentavos(subtotal) -
+        paraCentavos(descontoInformado),
+      0
+    )
   );
 
   return (
