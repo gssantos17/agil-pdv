@@ -27,6 +27,8 @@ export interface ProdutoPdv {
   codigoBarras: string | null;
   categoriaId?: number;
   precoVenda: number;
+  precoVendaOriginal?: number | null;
+  percentualDescontoPromocional?: number | null;
   unidadeMedida: UnidadeMedida;
   estoqueAtual: number;
 }

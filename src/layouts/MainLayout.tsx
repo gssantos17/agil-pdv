@@ -179,6 +179,18 @@ const menuGroups: MenuGroup[] = [
         adminOnly: true,
       },
       {
+        label: "Regras de negócio",
+        path: "/configuracoes/regras-negocio",
+        icon: Settings,
+        adminOnly: true,
+      },
+      {
+        label: "Descontos por produto",
+        path: "/configuracoes/descontos-produtos",
+        icon: BadgePercent,
+        adminOnly: true,
+      },
+      {
         label: "Configurações da empresa",
         path: "/configuracoes/empresa",
         icon: Settings,

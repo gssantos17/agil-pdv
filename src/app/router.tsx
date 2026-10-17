@@ -32,6 +32,8 @@ import { VendasPage } from "../pages/VendasPage";
 import { VouchersPage } from "../pages/vouchers/VouchersPage";
 import { CategoriasPage } from "../pages/categorias/CategoriasPage";
 import { RegrasPrecoPagamentoPage } from "../pages/configuracoes/RegrasPrecoPagamentoPage";
+import { RegrasNegocioPage } from "../pages/configuracoes/RegrasNegocioPage";
+import { RegrasDescontoProdutoPage } from "../pages/configuracoes/RegrasDescontoProdutoPage";
 
 function RotaAdministrador() {
   const perfil = useAuthStore((state) => state.usuario?.perfil);
@@ -133,6 +135,8 @@ export function AppRouter() {
           />
           <Route path="vouchers" element={<VouchersPage />} />
           <Route path="configuracoes/acrescimos-pagamento" element={<RegrasPrecoPagamentoPage />} />
+          <Route path="configuracoes/regras-negocio" element={<RegrasNegocioPage />} />
+          <Route path="configuracoes/descontos-produtos" element={<RegrasDescontoProdutoPage />} />
           <Route
             path="configuracoes/empresa"
             element={<ConfiguracoesEmpresaPage />}

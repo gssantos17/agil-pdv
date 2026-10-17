@@ -170,6 +170,8 @@ export const usePdvStore = create<PdvState>(
           produto.codigoBarras,
         precoUnitario:
           produto.precoVenda,
+        precoUnitarioOriginal: produto.precoVendaOriginal ?? produto.precoVenda,
+        percentualDescontoPromocional: produto.percentualDescontoPromocional,
         unidadeMedida:
           produto.unidadeMedida,
         quantidade:

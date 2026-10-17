@@ -25,6 +25,8 @@ export interface ItemVenda {
   nomeProduto: string;
   quantidade: number;
   precoUnitario: number;
+  precoUnitarioOriginal?: number;
+  percentualDescontoPromocional?: number | null;
   subtotalItem: number;
 }
 

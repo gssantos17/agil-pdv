@@ -261,6 +261,7 @@ export function DetalhesVendaModal({
                         item.precoUnitario
                       )}
                     </p>
+                    {item.percentualDescontoPromocional ? <p className="mt-1 text-xs font-semibold text-emerald-700">Promoção: -{item.percentualDescontoPromocional}% (preço normal {formatadorMoeda.format(item.precoUnitarioOriginal ?? item.precoUnitario)})</p> : null}
                   </div>
 
                   <strong className="shrink-0 text-sm font-semibold text-[var(--text-strong)]">

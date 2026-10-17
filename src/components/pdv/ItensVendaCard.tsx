@@ -272,9 +272,10 @@ export const ItensVendaCard = forwardRef<
                     <strong className="block truncate text-sm font-semibold text-[var(--text-strong)]">
                       {item.nome}
                     </strong>
+                    {item.percentualDescontoPromocional ? <span className="mt-1 inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">Promoção -{item.percentualDescontoPromocional}%</span> : null}
                     <div className="mt-1 flex justify-between gap-2 text-xs text-[var(--text-muted)] md:hidden">
                       <span>
-                        Unit. {formatadorMoeda.format(item.precoUnitario)}
+                        Unit. {formatadorMoeda.format(item.precoUnitario)} {item.percentualDescontoPromocional ? <span className="ml-1 line-through">{formatadorMoeda.format(item.precoUnitarioOriginal ?? item.precoUnitario)}</span> : null}
                       </span>
                       <strong className="font-semibold text-[var(--text-strong)]">
                         Total {formatadorMoeda.format(totalItem)}
@@ -376,6 +377,7 @@ export const ItensVendaCard = forwardRef<
                     {formatadorMoeda.format(
                       item.precoUnitario
                     )}
+                    {item.percentualDescontoPromocional ? <span className="ml-1 text-xs line-through">{formatadorMoeda.format(item.precoUnitarioOriginal ?? item.precoUnitario)}</span> : null}
                   </span>
 
                   <strong className="hidden text-right text-sm font-semibold text-[var(--text-strong)] md:block">

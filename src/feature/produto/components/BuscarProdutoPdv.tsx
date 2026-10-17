@@ -412,6 +412,7 @@ export const BuscarProdutoPdv = forwardRef<
                               produto.unidadeMedida
                             )}
                           </span>
+                          {produto.percentualDescontoPromocional ? <span className="mt-1 inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">-{produto.percentualDescontoPromocional}% promoção</span> : null}
                         </div>
 
                         <div className="shrink-0 text-right">
@@ -420,6 +421,7 @@ export const BuscarProdutoPdv = forwardRef<
                               produto.precoVenda
                             )}
                           </strong>
+                          {produto.precoVendaOriginal && produto.percentualDescontoPromocional ? <span className="block text-xs text-[var(--text-muted)] line-through">{formatadorMoeda.format(produto.precoVendaOriginal)}</span> : null}
 
                           <span className="mt-1 block text-[10px] text-[var(--text-muted)]">
                             {semEstoque

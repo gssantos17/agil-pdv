@@ -15,3 +15,5 @@ export * from "../domain/relatorios/types";
 export * from "../domain/empresa/types";
 export * from "./voucher";
 export * from "./regra-preco-pagamento";
+export * from "./configuracao-regras-negocio";
+export * from "./regra-desconto-produto";
