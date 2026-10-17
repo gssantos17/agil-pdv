@@ -19,12 +19,13 @@ import { ClientesPage } from "../pages/clientes/ClientesPage";
 import { FornecedoresPage } from "../pages/fornecedores/FornecedoresPage";
 import { ContasPagarPage } from "../pages/financeiro/ContasPagarPage";
 import { ContasReceberPage } from "../pages/financeiro/ContasReceberPage";
-import { HistoricoFinanceiroPage } from "../pages/financeiro/HistoricoFinanceiroPage";
 import { HomePage } from "../pages/HomePage";
 import { LoginPage } from "../pages/LoginPage";
 import { PdvPage } from "../pages/PdvPage";
 import { ProdutosPage } from "../pages/produtos/ProdutosPage";
 import { RelatoriosPage } from "../pages/RelatoriosPage";
+import { FluxoFinanceiroPage } from "../pages/relatorios/FluxoFinanceiroPage";
+import { ContasFinanceirasPage } from "../pages/relatorios/ContasFinanceirasPage";
 import { UsuariosPage } from "../pages/usuarios/UsuariosPage";
 import { VendasPage } from "../pages/VendasPage";
 
@@ -132,8 +133,16 @@ export function AppRouter() {
           />
 
           <Route
-            path="financeiro/historico"
-            element={<HistoricoFinanceiroPage />}
+            path="relatorios/vendas"
+            element={<RelatoriosPage />}
+          />
+          <Route
+            path="relatorios/fluxo-financeiro"
+            element={<FluxoFinanceiroPage />}
+          />
+          <Route
+            path="relatorios/contas-financeiras"
+            element={<ContasFinanceirasPage />}
           />
         </Route>
 
@@ -142,10 +151,6 @@ export function AppRouter() {
           element={<ContasReceberPage />}
         />
 
-        <Route
-          path="relatorios"
-          element={<RelatoriosPage />}
-        />
       </Route>
 
       <Route

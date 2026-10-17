@@ -1,6 +1,9 @@
 
 import {
+  BarChart3,
   Building2,
+  ChevronDown,
+  ChevronRight,
   CircleDollarSign,
   Home,
   LogOut,
@@ -13,12 +16,15 @@ import {
   X,
 } from "lucide-react";
 
-import { useState } from "react";
+import type { LucideIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { createPortal } from "react-dom";
 
 import {
   NavLink,
   Outlet,
+  useLocation,
   useNavigate,
 } from "react-router-dom";
 
@@ -28,7 +34,30 @@ import { usePdvStore } from "../feature/pdv/store/pdv-store";
 
 import { PerfilUsuario } from "../types";
 
-const menuGroups = [
+interface SubmenuLink {
+  label: string;
+  path: string;
+}
+
+interface MenuItem {
+  label: string;
+  path?: string;
+  icon: LucideIcon;
+  adminOnly?: boolean;
+  children?: SubmenuLink[];
+}
+
+interface MenuGroup {
+  label: string;
+  items: MenuItem[];
+}
+
+interface SubmenuPosition {
+  top: number;
+  left: number;
+}
+
+const menuGroups: MenuGroup[] = [
   {
     label: "Operação",
     items: [
@@ -89,11 +118,29 @@ const menuGroups = [
         icon: ReceiptText,
         adminOnly: true,
       },
+    ],
+  },
+  {
+    label: "Relatórios",
+    items: [
       {
-        label: "Histórico financeiro",
-        path: "/financeiro/historico",
-        icon: CircleDollarSign,
+        label: "Relatórios",
+        icon: BarChart3,
         adminOnly: true,
+        children: [
+          {
+            label: "Vendas",
+            path: "/relatorios/vendas",
+          },
+          {
+            label: "Fluxo financeiro",
+            path: "/relatorios/fluxo-financeiro",
+          },
+          {
+            label: "Contas a pagar e receber",
+            path: "/relatorios/contas-financeiras",
+          },
+        ],
       },
     ],
   },
@@ -146,6 +193,7 @@ function obterIniciais(nome?: string): string {
 
 export function MainLayout() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const usuario = useAuthStore(
     (state) => state.usuario
@@ -168,6 +216,11 @@ export function MainLayout() {
   );
 
   const [menuAberto, setMenuAberto] = useState(false);
+  const [submenusAbertos, setSubmenusAbertos] =
+    useState<Record<string, boolean>>({});
+  const [submenuPosition, setSubmenuPosition] =
+    useState<SubmenuPosition | null>(null);
+  const submenuButtonRef = useRef<HTMLButtonElement>(null);
   const [saindo, setSaindo] = useState(false);
 
   const nomeOperador = usuario?.nome ?? "Operador";
@@ -183,6 +236,37 @@ export function MainLayout() {
       ),
     }))
     .filter((grupo) => grupo.items.length > 0);
+
+  useEffect(() => {
+    const atualizarPosicao = () => {
+      const botao = submenuButtonRef.current;
+      if (!botao) {
+        return;
+      }
+
+      const limites = botao.getBoundingClientRect();
+      setSubmenuPosition({
+        top: Math.max(8, Math.min(limites.top, window.innerHeight - 80)),
+        left: limites.right + 8,
+      });
+    };
+
+    const submenuAberto =
+      Object.values(submenusAbertos).some(Boolean) ||
+      location.pathname.startsWith("/relatorios");
+    if (!submenuAberto) {
+      return;
+    }
+
+    atualizarPosicao();
+    window.addEventListener("resize", atualizarPosicao);
+    window.addEventListener("scroll", atualizarPosicao, true);
+
+    return () => {
+      window.removeEventListener("resize", atualizarPosicao);
+      window.removeEventListener("scroll", atualizarPosicao, true);
+    };
+  }, [location.pathname, submenusAbertos]);
 
   async function handleLogout() {
     if (saindo) {
@@ -305,28 +389,126 @@ export function MainLayout() {
                   <div className="space-y-1">
                     {grupo.items.map((item) => {
                       const Icon = item.icon;
+                      const subitemAtivo = item.children?.some(
+                        (subitem) => location.pathname === subitem.path
+                      ) ?? false;
+                      const submenuAberto =
+                        submenusAbertos[item.label] ?? subitemAtivo;
 
                       return (
-                        <NavLink
-                          key={item.path}
-                          to={item.path}
-                          end={item.path === "/"}
-                          onClick={() => setMenuAberto(false)}
-                          className={({ isActive }) =>
-                            [
-                              "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
-                              isActive
-                                ? "bg-slate-200 text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white"
-                                : "text-[var(--text)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-strong)]",
-                            ].join(" ")
-                          }
-                        >
-                          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text-strong)]">
-                            <Icon size={16} />
-                          </span>
-
-                          <span>{item.label}</span>
-                        </NavLink>
+                        <div key={item.path ?? item.label} className="relative">
+                          {item.children?.length ? (
+                            <>
+                              <button
+                                ref={submenuButtonRef}
+                                type="button"
+                                aria-expanded={submenuAberto}
+                                onClick={() =>
+                                  setSubmenusAbertos((estado) => ({
+                                    ...estado,
+                                    [item.label]: !submenuAberto,
+                                  }))
+                                }
+                                className={[
+                                  "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition",
+                                  subitemAtivo
+                                    ? "bg-slate-200 text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white"
+                                    : "text-[var(--text)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-strong)]",
+                                ].join(" ")}
+                              >
+                                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text-strong)]">
+                                  <Icon size={16} />
+                                </span>
+                                <span className="flex-1">{item.label}</span>
+                                <ChevronDown
+                                  size={16}
+                                  className={[
+                                    "transition-transform md:hidden",
+                                    submenuAberto ? "rotate-180" : "",
+                                  ].join(" ")}
+                                />
+                                <ChevronRight
+                                  size={16}
+                                  className={[
+                                    "hidden transition-transform md:block",
+                                    submenuAberto ? "translate-x-0.5" : "",
+                                  ].join(" ")}
+                                />
+                              </button>
+                              {submenuAberto && (
+                                <>
+                                  <div className="ml-7 mt-1 space-y-1 border-l border-[var(--border)] pl-4 md:hidden">
+                                    {item.children.map((subitem) => (
+                                      <NavLink
+                                        key={subitem.path}
+                                        to={subitem.path}
+                                        onClick={() => setMenuAberto(false)}
+                                        className={({ isActive }) =>
+                                          [
+                                            "block rounded-lg px-3 py-2 text-sm transition",
+                                            isActive
+                                              ? "font-semibold text-[var(--text-strong)]"
+                                              : "text-[var(--text-muted)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-strong)]",
+                                          ].join(" ")
+                                        }
+                                      >
+                                        {subitem.label}
+                                      </NavLink>
+                                    ))}
+                                  </div>
+                                  {submenuPosition &&
+                                    createPortal(
+                                      <div
+                                        className="fixed z-[60] hidden w-48 space-y-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-lg md:block"
+                                        style={{
+                                          top: submenuPosition.top,
+                                          left: submenuPosition.left,
+                                        }}
+                                      >
+                                        {item.children.map((subitem) => (
+                                          <NavLink
+                                            key={subitem.path}
+                                            to={subitem.path}
+                                            onClick={() => setMenuAberto(false)}
+                                            className={({ isActive }) =>
+                                              [
+                                                "block rounded-lg px-3 py-2 text-sm transition",
+                                                isActive
+                                                  ? "bg-[var(--surface-secondary)] font-semibold text-[var(--text-strong)]"
+                                                  : "text-[var(--text-muted)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-strong)]",
+                                              ].join(" ")
+                                            }
+                                          >
+                                            {subitem.label}
+                                          </NavLink>
+                                        ))}
+                                      </div>,
+                                      document.body
+                                    )}
+                                </>
+                              )}
+                            </>
+                          ) : (
+                            <NavLink
+                              to={item.path ?? "/"}
+                              end={item.path === "/"}
+                              onClick={() => setMenuAberto(false)}
+                              className={({ isActive }) =>
+                                [
+                                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
+                                  isActive
+                                    ? "bg-slate-200 text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white"
+                                    : "text-[var(--text)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-strong)]",
+                                ].join(" ")
+                              }
+                            >
+                              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text-strong)]">
+                                <Icon size={16} />
+                              </span>
+                              <span>{item.label}</span>
+                            </NavLink>
+                          )}
+                        </div>
                       );
                     })}
                   </div>

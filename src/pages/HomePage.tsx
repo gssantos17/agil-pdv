@@ -1,4 +1,5 @@
 import {
+  BarChart3,
   PackageSearch,
   ReceiptText,
   ShoppingCart,
@@ -19,6 +20,8 @@ import { CaixaStatusCard } from "../components/home/CaixaStatusCard";
 
 import { AbrirCaixaModal } from "../feature/caixa/components/AbrirCaixaModal";
 import { useCaixaStore } from "../feature/caixa/store/caixa-store";
+import { useAuthStore } from "../feature/auth/store/auth-store";
+import { PerfilUsuario } from "../types";
 
 interface Atalho {
   titulo: string;
@@ -26,6 +29,7 @@ interface Atalho {
   path: string;
   icon: typeof ShoppingCart;
   exigeCaixa?: boolean;
+  adminOnly?: boolean;
   destaque?: boolean;
 }
 
@@ -67,10 +71,22 @@ const atalhosAcessoRapido: Atalho[] = [
     descricao: "Parceiros",
     path: "/fornecedores",
     icon: Truck,
+    adminOnly: true,
+  },
+  {
+    titulo: "Relatórios de vendas",
+    descricao: "Indicadores do negócio",
+    path: "/relatorios/vendas",
+    icon: BarChart3,
+    adminOnly: true,
   },
 ];
 
 export function HomePage() {
+  const ehAdministrador = useAuthStore(
+    (state) => state.usuario?.perfil === PerfilUsuario.Administrador
+  );
+
   const caixaAtual = useCaixaStore(
     (state) => state.caixaAtual
   );
@@ -87,6 +103,9 @@ export function HomePage() {
     modalAbrirCaixa,
     setModalAbrirCaixa,
   ] = useState(false);
+  const atalhosVisiveis = atalhosAcessoRapido.filter(
+    (atalho) => !atalho.adminOnly || ehAdministrador
+  );
 
   useEffect(() => {
     async function carregarCaixa() {
@@ -133,7 +152,7 @@ export function HomePage() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {atalhosAcessoRapido.map((atalho) => (
+            {atalhosVisiveis.map((atalho) => (
               <AtalhoCard
                 key={atalho.path}
                 titulo={atalho.titulo}
