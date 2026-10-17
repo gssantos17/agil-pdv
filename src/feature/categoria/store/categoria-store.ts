@@ -10,6 +10,9 @@ interface CategoriaState {
   carregado: boolean;
 
   carregarCategorias: () => Promise<void>;
+  salvarCategoria: (categoria: Categoria) => void;
+  atualizarCategoria: (categoria: Categoria) => void;
+  removerCategoria: (id: number) => void;
   limpar: () => void;
 }
 
@@ -36,6 +39,26 @@ export const useCategoriaStore = create<CategoriaState>(
       } finally {
         set({ loading: false });
       }
+    },
+
+    salvarCategoria(categoria) {
+      set((state) => ({
+        categorias: [...state.categorias, categoria].sort((a, b) => a.descricao.localeCompare(b.descricao)),
+        carregado: true,
+      }));
+    },
+
+    atualizarCategoria(categoria) {
+      set((state) => ({
+        categorias: state.categorias
+          .map((item) => item.id === categoria.id ? categoria : item)
+          .sort((a, b) => a.descricao.localeCompare(b.descricao)),
+        carregado: true,
+      }));
+    },
+
+    removerCategoria(id) {
+      set((state) => ({ categorias: state.categorias.filter((item) => item.id !== id) }));
     },
 
     limpar() {

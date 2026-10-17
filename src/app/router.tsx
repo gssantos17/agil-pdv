@@ -30,6 +30,7 @@ import { ConfiguracoesEmpresaPage } from "../pages/configuracoes/ConfiguracoesEm
 import { UsuariosPage } from "../pages/usuarios/UsuariosPage";
 import { VendasPage } from "../pages/VendasPage";
 import { VouchersPage } from "../pages/vouchers/VouchersPage";
+import { CategoriasPage } from "../pages/categorias/CategoriasPage";
 
 function RotaAdministrador() {
   const perfil = useAuthStore((state) => state.usuario?.perfil);
@@ -119,6 +120,7 @@ export function AppRouter() {
         />
 
         <Route element={<RotaAdministrador />}>
+          <Route path="categorias" element={<CategoriasPage />} />
           <Route
             path="fornecedores"
             element={<FornecedoresPage />}
