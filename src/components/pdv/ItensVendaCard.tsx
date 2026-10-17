@@ -215,7 +215,7 @@ export const ItensVendaCard = forwardRef<
 
   return (
     <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)]">
-      <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_100px_100px_100px_40px] gap-4 border-b border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-3 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+      <div className="hidden shrink-0 grid-cols-[minmax(0,1fr)_100px_100px_100px_40px] gap-4 border-b border-[var(--border)] bg-[var(--surface-secondary)] px-4 py-3 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)] md:grid">
         <span>Produto</span>
         <span className="text-center">Qtd.</span>
         <span className="text-right">Unit.</span>
@@ -260,7 +260,8 @@ export const ItensVendaCard = forwardRef<
                     )
                   }
                   className={[
-                    "grid cursor-pointer grid-cols-[minmax(0,1fr)_100px_100px_100px_40px] items-center gap-4 px-4 py-3",
+                    "grid cursor-pointer grid-cols-[minmax(88px,1fr)_112px_36px] items-center gap-2 px-3 py-3",
+                    "md:grid-cols-[minmax(0,1fr)_100px_100px_100px_40px] md:gap-4 md:px-4",
                     "transition-colors hover:bg-[var(--surface-secondary)]",
                     selecionado
                       ? "bg-[var(--surface-secondary)] ring-2 ring-inset ring-[var(--border-strong)]"
@@ -271,14 +272,25 @@ export const ItensVendaCard = forwardRef<
                     <strong className="block truncate text-sm font-semibold text-[var(--text-strong)]">
                       {item.nome}
                     </strong>
+                    <div className="mt-1 flex justify-between gap-2 text-xs text-[var(--text-muted)] md:hidden">
+                      <span>
+                        Unit. {formatadorMoeda.format(item.precoUnitario)}
+                      </span>
+                      <strong className="font-semibold text-[var(--text-strong)]">
+                        Total {formatadorMoeda.format(totalItem)}
+                      </strong>
+                    </div>
                   </div>
 
                   <div
-                    className="flex justify-center"
+                    className="flex flex-col items-center justify-center"
                     onClick={(event) =>
                       event.stopPropagation()
                     }
                   >
+                    <span className="mb-1 text-[10px] text-[var(--text-muted)] md:hidden">
+                      Qtd.
+                    </span>
                     {item.unidadeMedida ===
                     UnidadeMedida.KG ? (
                       <WeightInput
@@ -360,13 +372,13 @@ export const ItensVendaCard = forwardRef<
                     )}
                   </div>
 
-                  <span className="text-right text-sm text-[var(--text-muted)]">
+                  <span className="hidden text-right text-sm text-[var(--text-muted)] md:block">
                     {formatadorMoeda.format(
                       item.precoUnitario
                     )}
                   </span>
 
-                  <strong className="text-right text-sm font-semibold text-[var(--text-strong)]">
+                  <strong className="hidden text-right text-sm font-semibold text-[var(--text-strong)] md:block">
                     {formatadorMoeda.format(
                       totalItem
                     )}

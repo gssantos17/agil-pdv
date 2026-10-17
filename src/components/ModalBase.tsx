@@ -7,6 +7,7 @@ import {
   type ReactNode,
   useEffect,
   useId,
+  useRef,
 } from "react";
 
 type ModalLargura = "sm" | "md" | "lg" | "xl";
@@ -34,6 +35,15 @@ const larguraClasses: Record<ModalLargura, string> = {
   xl: "max-w-2xl",
 };
 
+const seletorElementosFocaveis = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled]):not([type='hidden'])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "[tabindex]:not([tabindex='-1'])",
+].join(",");
+
 export function ModalBase({
   aberto,
   onClose,
@@ -47,6 +57,7 @@ export function ModalBase({
   className = "",
 }: ModalBaseProps) {
   const identificador = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   const tituloId = `modal-titulo-${identificador}`;
   const descricaoId = `modal-descricao-${identificador}`;
@@ -68,9 +79,89 @@ export function ModalBase({
       return;
     }
 
+    const dialog = dialogRef.current;
+    const focoAnterior = document.activeElement;
+
+    const elementosFocaveis = () =>
+      Array.from(
+        dialog?.querySelectorAll<HTMLElement>(
+          seletorElementosFocaveis
+        ) ?? []
+      ).filter((elemento) => elemento.getClientRects().length > 0);
+
+    const primeiroFocavel = elementosFocaveis()[0];
+    (primeiroFocavel ?? dialog)?.focus();
+
+    return () => {
+      if (
+        focoAnterior instanceof HTMLElement &&
+        focoAnterior.isConnected
+      ) {
+        focoAnterior.focus();
+      }
+    };
+  }, [aberto]);
+
+  useEffect(() => {
+    if (!aberto) {
+      return;
+    }
+
+    const dialog = dialogRef.current;
+
+    const elementosFocaveis = () =>
+      Array.from(
+        dialog?.querySelectorAll<HTMLElement>(
+          seletorElementosFocaveis
+        ) ?? []
+      ).filter((elemento) => elemento.getClientRects().length > 0);
+
+    const dialogoNoTopo = () => {
+      const dialogos = document.querySelectorAll(
+        '[role="dialog"][aria-modal="true"]'
+      );
+      return dialogos[dialogos.length - 1] === dialog;
+    };
+
     function handleKeyDown(event: KeyboardEvent) {
+      if (!dialogoNoTopo()) {
+        return;
+      }
+
       if (event.key === "Escape" && !bloqueado) {
         onClose();
+        return;
+      }
+
+      if (event.key !== "Tab" || !dialog) {
+        return;
+      }
+
+      const focaveis = elementosFocaveis();
+
+      if (focaveis.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const primeiro = focaveis[0];
+      const ultimo = focaveis[focaveis.length - 1];
+
+      if (
+        event.shiftKey &&
+        (document.activeElement === primeiro ||
+          !dialog.contains(document.activeElement))
+      ) {
+        event.preventDefault();
+        ultimo.focus();
+      } else if (
+        !event.shiftKey &&
+        (document.activeElement === ultimo ||
+          !dialog.contains(document.activeElement))
+      ) {
+        event.preventDefault();
+        primeiro.focus();
       }
     }
 
@@ -109,13 +200,16 @@ export function ModalBase({
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
+      tabIndex={-1}
       aria-labelledby={
         titulo
           ? tituloId
           : undefined
       }
+      aria-label={titulo ? undefined : "Diálogo"}
       aria-describedby={
         descricao
           ? descricaoId

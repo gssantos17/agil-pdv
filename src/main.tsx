@@ -4,10 +4,10 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./index.css";
 
-import { registerSW } from "virtual:pwa-register";
 import { AppToaster } from "./components/AppToaster";
+import { registrarServiceWorker } from "./pwa/registrarServiceWorker";
 
-registerSW({ immediate: true });
+registrarServiceWorker();
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

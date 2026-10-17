@@ -19,7 +19,7 @@ export default defineConfig({
     react(),
 
     VitePWA({
-      registerType: "autoUpdate",
+      registerType: "prompt",
 
       devOptions: {
         enabled: false,
@@ -27,32 +27,46 @@ export default defineConfig({
 
       workbox: {
         globPatterns: [
-          "**/*.{js,css,html,png}",
+          "**/*.{js,css,html,ico,png,svg,webp,woff2}",
         ],
+        navigateFallbackDenylist: [/^\/api\//],
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
       },
 
       manifest: {
-        name: "PDV - Caixa Livre",
-        short_name: "PDV",
+        id: "/",
+        name: "Ágil PDV - Caixa e Gestão",
+        short_name: "Ágil PDV",
         description:
-          "Sistema de Ponto de Venda Offline-First",
+          "Sistema de ponto de venda e gestão comercial.",
 
-        theme_color: "#0f172a",
-        background_color: "#f8fafc",
+        theme_color: "#0f1115",
 
         display: "standalone",
         start_url: "/",
+        scope: "/",
+        lang: "pt-BR",
+        background_color: "#0f1115",
 
         icons: [
           {
             src: "/pwa-192x192.png",
             sizes: "192x192",
             type: "image/png",
+            purpose: "any",
           },
           {
             src: "/pwa-512x512.png",
             sizes: "512x512",
             type: "image/png",
+            purpose: "any maskable",
+          },
+          {
+            src: "/pwa-icon.svg",
+            sizes: "any",
+            type: "image/svg+xml",
+            purpose: "any maskable",
           },
         ],
       },

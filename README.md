@@ -77,4 +77,6 @@ A autenticação no navegador usa cookies `HttpOnly` de acesso e renovação e p
 
 ## PWA
 
-O build configura manifest e service worker por meio do plugin PWA. O service worker é registrado automaticamente pela aplicação. Para validar a instalação e o comportamento de cache, use um build de produção servido por HTTPS ou em `localhost`; o servidor de desenvolvimento não habilita o PWA por padrão.
+O build configura o manifest e o service worker por meio do plugin PWA. O service worker armazena os recursos estáticos para abrir a interface sem conexão; as operações que dependem da API, incluindo vendas, continuam exigindo conexão. Respostas da API não são armazenadas em cache.
+
+Quando uma nova versão estiver pronta, a aplicação solicita confirmação antes de recarregar, evitando interromper um atendimento em andamento. Para validar a instalação e o cache, use um build de produção servido por HTTPS ou em `localhost`; o servidor de desenvolvimento não habilita o PWA por padrão.
