@@ -16,12 +16,12 @@ import { Paginacao } from "../components/Paginacao";
 import { relatorioService } from "../services/relatorioService";
 import { vendaService } from "../services/vendaService";
 import { StatusVenda, type RelatorioVendas, type Venda, type VendaAnaliticaRelatorio } from "../types";
-import { FiltroPeriodoRelatorio } from "../features/relatorios/components/FiltroPeriodoRelatorio";
+import { FiltroPeriodoRelatorio } from "../feature/relatorios/components/FiltroPeriodoRelatorio";
 import {
   IndicadorRelatorio,
   RelatorioLayout,
   SecaoRelatorio,
-} from "../features/relatorios/components/RelatorioLayout";
+} from "../feature/relatorios/components/RelatorioLayout";
 
 const formatadorMoeda = new Intl.NumberFormat("pt-BR", {
   style: "currency",

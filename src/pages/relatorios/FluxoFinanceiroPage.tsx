@@ -12,12 +12,12 @@ import { toast } from "sonner";
 import { Paginacao } from "../../components/Paginacao";
 import {
   FiltroPeriodoRelatorio,
-} from "../../features/relatorios/components/FiltroPeriodoRelatorio";
+} from "../../feature/relatorios/components/FiltroPeriodoRelatorio";
 import {
   IndicadorRelatorio,
   RelatorioLayout,
   SecaoRelatorio,
-} from "../../features/relatorios/components/RelatorioLayout";
+} from "../../feature/relatorios/components/RelatorioLayout";
 import { relatorioService } from "../../services/relatorioService";
 import type {
   MovimentoFluxoRelatorio,

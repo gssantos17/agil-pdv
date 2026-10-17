@@ -1,11 +1,11 @@
-# Browser session authentication
+# Autenticação de sessão no navegador
 
-The frontend authenticates with the API using HttpOnly access and refresh cookies. JavaScript never reads or stores either token. The user profile returned by the API is held in memory only.
+O frontend autentica na API usando cookies `HttpOnly` de acesso e renovação. O JavaScript não lê nem armazena esses tokens; o perfil retornado pela API permanece somente em memória.
 
-The API also uses antiforgery validation for state-changing requests authenticated with cookies, and for login, refresh, and logout. The frontend obtains a request token from `GET /api/v1/auth/csrf-token` and sends it as `X-CSRF-TOKEN`; the API client does this automatically. It invalidates the cached token after login/logout and retries a request once with a fresh token if the API returns `CSRF_INVALIDO`. Existing non-browser clients using only an `Authorization: Bearer` header are not subject to cookie CSRF validation.
+A API também valida antifalsificação (CSRF) nas operações que alteram dados autenticadas por cookies, e nas operações de login, renovação e logout. O frontend obtém um token em `GET /api/v1/auth/csrf-token` e o envia no cabeçalho `X-CSRF-TOKEN`; o cliente HTTP faz isso automaticamente. O token em cache é invalidado após login e logout, e uma requisição é repetida uma única vez com um novo token se a API retornar `CSRF_INVALIDO`. Clientes que usam somente o cabeçalho `Authorization: Bearer` não estão sujeitos à validação CSRF de cookies.
 
-At startup, the app requests `GET /api/v1/auth/session`. If the access cookie expired, the API client uses the refresh cookie and retries the request. Logging out revokes the refresh token and expires both authentication cookies.
+Ao iniciar, a aplicação consulta `GET /api/v1/auth/session`. Se o cookie de acesso tiver expirado, o cliente HTTP usa o cookie de renovação e repete a requisição. Ao sair, o refresh token é revogado e os dois cookies de autenticação são expirados.
 
-For local development, `VITE_API_URL=/api/v1` uses the Vite proxy. The local API origin (`http://localhost:5174`) must be listed in the API's `Cors:AllowedOrigins` if requests are cross-origin.
+No desenvolvimento local, `VITE_API_URL=/api/v1` usa o proxy do Vite. A origem local do frontend (`http://localhost:5174`) deve estar em `Cors:AllowedOrigins` na API, pois o proxy encaminha o cabeçalho de origem do navegador.
 
-The API defaults to `Cookies:SameSite=Lax`, suitable for same-site deployments. If the frontend and API are hosted on different sites, configure `Cookies:SameSite=None`, serve both over HTTPS, and configure the exact frontend origin in `Cors:AllowedOrigins`. Production authentication cookies are always marked `Secure`.
+A API usa `Cookies:SameSite=Lax` por padrão, adequado a implantações no mesmo site. Se frontend e API forem hospedados em sites diferentes, configure `Cookies:SameSite=None`, use HTTPS nos dois e permita a origem exata do frontend em `Cors:AllowedOrigins`. Em produção, os cookies de autenticação são sempre marcados como `Secure`.

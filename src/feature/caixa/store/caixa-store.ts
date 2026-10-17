@@ -4,6 +4,7 @@ import { create } from "zustand";
 import {
   validarCaixaAberta,
   validarMovimentacaoCaixa,
+  validarValorFechamentoCaixa,
 } from "../../../domain/caixa/rules";
 import { caixaService } from "../../../services/caixaService";
 
@@ -172,6 +173,8 @@ export const useCaixaStore = create<CaixaState>((set, get) => ({
 
   async fechar(request) {
     const { caixaAtual, loading } = get();
+
+    validarValorFechamentoCaixa(request.valorFechamentoInformado);
 
     const caixaAberta = validarCaixaAberta(caixaAtual);
 

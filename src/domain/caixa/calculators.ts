@@ -1,3 +1,5 @@
+import { validarFechamentoCaixa } from "./rules";
+
 import type {
   ConferenciaFechamentoCaixa,
   SituacaoFechamentoCaixa,
@@ -5,17 +7,11 @@ import type {
 
 const TOLERANCIA_DIFERENCA = 0.009;
 
-function normalizarValor(valor: number): number {
-  return Number.isFinite(valor) ? valor : 0;
-}
-
 function calcularDiferenca(
   valorEsperado: number,
   valorContado: number
 ): number {
-  return (
-    normalizarValor(valorContado) - normalizarValor(valorEsperado)
-  );
+  return valorContado - valorEsperado;
 }
 
 function verificarPossuiDiferenca(
@@ -40,14 +36,14 @@ export function calcularConferenciaFechamento(
   valorEsperado: number,
   valorContado: number
 ): ConferenciaFechamentoCaixa {
-  const esperado = normalizarValor(valorEsperado);
-  const contado = normalizarValor(valorContado);
-  const diferenca = calcularDiferenca(esperado, contado);
+  validarFechamentoCaixa(valorEsperado, valorContado);
+
+  const diferenca = calcularDiferenca(valorEsperado, valorContado);
   const possuiDiferenca = verificarPossuiDiferenca(diferenca);
 
   return {
-    valorEsperado: esperado,
-    valorContado: contado,
+    valorEsperado,
+    valorContado,
     diferenca,
     possuiDiferenca,
     situacao: obterSituacao(diferenca),

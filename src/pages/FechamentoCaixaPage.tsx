@@ -330,6 +330,7 @@ export function FechamentoCaixaPage() {
 
   const possuiValorContado =
     valorContado.trim().length > 0 &&
+    /\d/.test(valorContado) &&
     Number.isFinite(
       valorContadoNumerico
     ) &&
@@ -919,6 +920,11 @@ export function FechamentoCaixaPage() {
                   Informe o valor encontrado durante a contagem.
                   A diferença será calculada automaticamente.
                 </p>
+                {valorContado.trim().length > 0 && !possuiValorContado && (
+                  <p role="alert" className="mt-2 text-xs text-red-600 dark:text-red-400">
+                    Informe um valor contado finito e não negativo.
+                  </p>
+                )}
               </div>
 
               <div className="overflow-hidden rounded-xl border border-[var(--border)]">
