@@ -16,6 +16,8 @@ dev-dist/
 .env
 .env.*
 !.env.example
+AgilPdv.settings.json
+backups/
 
 # Editor directories and files
 .vscode/*

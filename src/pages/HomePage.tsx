@@ -17,6 +17,7 @@ import { toast } from "sonner";
 
 import { AtalhoCard } from "../components/home/AtalhoCard";
 import { CaixaStatusCard } from "../components/home/CaixaStatusCard";
+import { BackupManualCard } from "../components/home/BackupManualCard";
 import { ResumoAdministradorCard } from "../components/home/ResumoAdministradorCard";
 
 import { AbrirCaixaModal } from "../feature/caixa/components/AbrirCaixaModal";
@@ -146,6 +147,8 @@ export function HomePage() {
             }
           />
         </div>
+
+        <BackupManualCard />
 
         <section>
           <div className="mb-4">
