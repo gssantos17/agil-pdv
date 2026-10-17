@@ -321,6 +321,9 @@ export function NovoClienteModal({
               placeholder="0,00"
               disabled={loading}
             />
+            <p className="mt-2 text-xs text-[var(--text-muted)]">
+              R$ 0,00 bloqueia vendas no crediário para este cliente.
+            </p>
           </div>
         </div>
       </form>
