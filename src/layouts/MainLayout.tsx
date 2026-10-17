@@ -1,6 +1,7 @@
 
 import {
   BarChart3,
+  BadgePercent,
   Building2,
   ChevronDown,
   ChevronRight,
@@ -155,6 +156,12 @@ const menuGroups: MenuGroup[] = [
         label: "Usuários",
         path: "/usuarios",
         icon: Users,
+        adminOnly: true,
+      },
+      {
+        label: "Vouchers",
+        path: "/vouchers",
+        icon: BadgePercent,
         adminOnly: true,
       },
       {

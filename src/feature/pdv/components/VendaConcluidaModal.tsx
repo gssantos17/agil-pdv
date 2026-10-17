@@ -209,7 +209,7 @@ export function VendaConcluidaModal({
 
             <div className="flex items-center justify-between gap-4 py-3">
               <dt className="text-sm text-[var(--text-muted)]">
-                Desconto
+                {venda.voucherCodigo ? `Voucher ${venda.voucherCodigo}` : "Desconto"}
               </dt>
 
               <dd

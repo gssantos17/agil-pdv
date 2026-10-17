@@ -218,3 +218,7 @@ Sincronize os arquivos `.pgdump.aes` para fora deste computador e mantenha a cha
 A página inicial apresenta o botão **Fazer backup agora** para qualquer usuário autenticado. Ele chama `POST /api/v1/backups/manual`; a autenticação e a proteção CSRF da API são aplicadas normalmente. O serviço da API executa `pg_dump.exe`, valida o arquivo com `pg_restore.exe` e cifra o resultado no mesmo formato usado pelos backups do script; não inicia o BAT nem o PowerShell. A operação informa o arquivo criado ou orienta a consultar `C:\Caddy\backups\backup.log` e os logs da API em caso de falha. O endpoint retorna conflito se outro backup (API, agendador ou BAT) já estiver executando.
 
 O iniciador atualizado carrega `AgilPdv:BackupDirectory`, `AgilPdv:BackupPostgresBinPath` e `AgilPdv:BackupTimeoutMinutes`. A chave DPAPI deve estar inicializada pela mesma conta Windows do processo da API. A execução pelo botão é manual e não altera os horários da tarefa. A tarefa agendada usa o mesmo script operacional do menu.
+
+### Vouchers no PDV
+
+Administradores cadastram vouchers em **Administração > Vouchers**, vinculando o código a uma categoria, percentual, validade, limite global de utilizações e formas de pagamento permitidas. O campo de limite vazio não restringe a quantidade; a lista mostra utilizações realizadas e limite configurado. No PDV, o operador informa o código do voucher; o backend recalcula o desconto da categoria elegível e, ao finalizar, exige que todas as formas de pagamento da venda estejam entre as permitidas. O registro do uso fica associado à venda.

@@ -25,6 +25,7 @@ export interface ProdutoPdv {
   id: number;
   nome: string;
   codigoBarras: string | null;
+  categoriaId?: number;
   precoVenda: number;
   unidadeMedida: UnidadeMedida;
   estoqueAtual: number;

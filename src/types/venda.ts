@@ -14,7 +14,7 @@ export interface CriarVendaRequest {
   caixaId: number;
   clienteId: number | null;
   enderecoEntrega?: string | null;
-  desconto: number;
+  voucherCodigo?: string | null;
   itens: CriarItemVendaRequest[];
   pagamentos: CriarPagamentoRequest[];
 }
@@ -38,6 +38,9 @@ export interface Venda {
   enderecoEntrega?: string | null;
   subtotal: number;
   desconto: number;
+  voucherCodigo?: string | null;
+  voucherPercentual?: number | null;
+  voucherCategoriaDescricao?: string | null;
   total: number;
   status: StatusVenda;
   dataHora: string;

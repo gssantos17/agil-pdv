@@ -1,6 +1,7 @@
 import { create } from "zustand";
 
 import { vendaService } from "../../../services/vendaService";
+import type { VoucherAplicacao } from "../../../types";
 
 import { useAuthStore } from "../../auth/store/auth-store";
 import { useCaixaStore } from "../../caixa/store/caixa-store";
@@ -15,16 +16,15 @@ import {
 
 import {
   ajustarPagamentosAoTotal,
+  calcularDescontoVoucher,
   calcularSubtotal,
   calcularTotalPago,
   deCentavos,
-  limitarDescontoAoSubtotal,
   normalizarQuantidade,
   paraCentavos,
 } from "../../../domain/pdv/calculators";
 
 import {
-  validarDescontoVenda,
   validarEstoqueProduto,
   validarFinalizacaoVenda,
   validarPagamentoVenda,
@@ -40,6 +40,7 @@ interface PdvState {
   enderecoEntrega: string;
   itens: ItemPdv[];
   desconto: number;
+  voucher: VoucherAplicacao | null;
   pagamentos: CriarPagamentoRequest[];
 
   loading: boolean;
@@ -60,7 +61,7 @@ interface PdvState {
     quantidade: number
   ) => void;
 
-  definirDesconto: (desconto: number) => void;
+  definirVoucher: (voucher: VoucherAplicacao | null) => void;
 
   adicionarPagamento: (
     pagamento: CriarPagamentoRequest
@@ -88,6 +89,7 @@ export const usePdvStore = create<PdvState>(
     enderecoEntrega: "",
     itens: [],
     desconto: 0,
+    voucher: null,
     pagamentos: [],
 
     loading: false,
@@ -143,6 +145,7 @@ export const usePdvStore = create<PdvState>(
                   }
                 : item
           ),
+          desconto: calcularDescontoVoucher(state.itens.map((item) => item.produtoId === produto.id ? { ...item, quantidade: novaQuantidade } : item), state.voucher),
         }));
 
         return;
@@ -156,6 +159,7 @@ export const usePdvStore = create<PdvState>(
 
       const novoItem: ItemPdv = {
         produtoId: produto.id,
+        categoriaId: produto.categoriaId,
         nome: produto.nome,
         codigoBarras:
           produto.codigoBarras,
@@ -174,6 +178,7 @@ export const usePdvStore = create<PdvState>(
           ...state.itens,
           novoItem,
         ],
+        desconto: calcularDescontoVoucher([...state.itens, novoItem], state.voucher),
       }));
     },
 
@@ -188,11 +193,7 @@ export const usePdvStore = create<PdvState>(
 
         return {
           itens,
-          desconto:
-            limitarDescontoAoSubtotal(
-              state.desconto,
-              itens
-            ),
+          desconto: calcularDescontoVoucher(itens, state.voucher),
         };
       });
     },
@@ -237,6 +238,7 @@ export const usePdvStore = create<PdvState>(
           unidadeMedida: item.unidadeMedida,
           precoVenda: item.precoUnitario,
           estoqueAtual: item.estoqueDisponivel,
+          categoriaId: item.categoriaId,
         } as ProdutoPdv,
         quantidadeNormalizada,
         item.estoqueDisponivel
@@ -258,27 +260,13 @@ export const usePdvStore = create<PdvState>(
 
         return {
           itens,
-          desconto:
-            limitarDescontoAoSubtotal(
-              state.desconto,
-              itens
-            ),
+          desconto: calcularDescontoVoucher(itens, state.voucher),
         };
       });
     },
 
-    definirDesconto(desconto) {
-      const subtotal =
-        get().obterSubtotal();
-      const descontoNormalizado =
-        deCentavos(paraCentavos(desconto));
-
-      validarDescontoVenda(
-        descontoNormalizado,
-        subtotal
-      );
-
-      set({ desconto: descontoNormalizado });
+    definirVoucher(voucher) {
+      set((state) => ({ voucher, desconto: calcularDescontoVoucher(state.itens, voucher) }));
     },
 
     adicionarPagamento(
@@ -383,7 +371,6 @@ export const usePdvStore = create<PdvState>(
         cliente,
         enderecoEntrega,
         itens,
-        desconto,
         pagamentos,
       } = get();
 
@@ -428,7 +415,7 @@ export const usePdvStore = create<PdvState>(
               cliente?.id ?? null,
             enderecoEntrega:
               enderecoEntrega.trim() || null,
-            desconto,
+            voucherCodigo: get().voucher?.codigo ?? null,
             itens: itens.map(
               (item) => ({
                 produtoId:
@@ -445,6 +432,7 @@ export const usePdvStore = create<PdvState>(
           enderecoEntrega: "",
           itens: [],
           desconto: 0,
+          voucher: null,
           pagamentos: [],
           ultimaVenda: venda,
         });
@@ -461,6 +449,7 @@ export const usePdvStore = create<PdvState>(
         enderecoEntrega: "",
         itens: [],
         desconto: 0,
+        voucher: null,
         pagamentos: [],
         loading: false,
         ultimaVenda: null,

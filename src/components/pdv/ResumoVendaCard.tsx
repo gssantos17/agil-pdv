@@ -80,8 +80,8 @@ export function ResumoVendaCard({
           <BadgePercent size={17} />
 
           {possuiDesconto
-            ? "Alterar desconto"
-            : "Aplicar desconto"}
+            ? "Alterar voucher"
+            : "Aplicar voucher"}
         </button>
       </div>
 

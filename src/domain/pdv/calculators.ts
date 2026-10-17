@@ -5,6 +5,7 @@ import {
 } from "../../types";
 
 import type { ItemPdv } from "./types";
+import type { VoucherAplicacao } from "../../types/voucher";
 
 export function obterPassoQuantidade(
   unidadeMedida: UnidadeMedida
@@ -138,6 +139,24 @@ export function calcularSubtotal(
   );
 
   return deCentavos(totalEmCentavos);
+}
+
+export function calcularDescontoVoucher(
+  itens: ItemPdv[],
+  voucher: VoucherAplicacao | null
+): number {
+  if (!voucher) return 0;
+
+  const subtotalElegivel = calcularSubtotal(
+    itens.filter((item) => item.categoriaId === voucher.categoriaId)
+  );
+  const subtotalCentavos = paraCentavos(subtotalElegivel);
+  const percentualEmCentavos = Math.round(voucher.percentual * 100);
+  const descontoCentavos = Math.floor(
+    (subtotalCentavos * percentualEmCentavos + 5000) / 10000
+  );
+
+  return deCentavos(descontoCentavos);
 }
 
 export function calcularTotalPago(

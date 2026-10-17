@@ -38,7 +38,7 @@ const atalhos: AtalhoAjuda[] = [
   },
   {
     tecla: "F4",
-    titulo: "Aplicar desconto",
+    titulo: "Aplicar voucher",
     descricao:
       "Abre o modal para aplicar ou alterar o desconto da venda.",
     icon: BadgePercent,

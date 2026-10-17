@@ -346,7 +346,7 @@ export function DetalhesVendaModal({
 
             <div className="flex items-center justify-between gap-4">
               <dt className="text-[var(--text-muted)]">
-                Desconto
+                {venda.voucherCodigo ? `Voucher ${venda.voucherCodigo}` : "Desconto"}
               </dt>
 
               <dd
