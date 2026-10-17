@@ -53,18 +53,31 @@ export function EditarUsuarioModal({
   const [novaSenha, setNovaSenha] = useState("");
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [previousProps, setPreviousProps] = useState({
+    aberto: false,
+    usuario: null as Usuario | null,
+  });
+
+  if (
+    previousProps.aberto !== aberto ||
+    (aberto && previousProps.usuario !== usuario)
+  ) {
+    setPreviousProps({ aberto, usuario });
+
+    if (aberto && usuario) {
+      setNome(usuario.nome);
+      setLogin(usuario.login);
+      setPerfil(usuario.perfil);
+      setSenhaAtual("");
+      setNovaSenha("");
+      setErro(null);
+    }
+  }
 
   useEffect(() => {
     if (!aberto || !usuario) {
       return;
     }
-
-    setNome(usuario.nome);
-    setLogin(usuario.login);
-    setPerfil(usuario.perfil);
-    setSenhaAtual("");
-    setNovaSenha("");
-    setErro(null);
 
     const timeout = window.setTimeout(() => {
       nomeInputRef.current?.focus();

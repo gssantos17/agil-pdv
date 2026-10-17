@@ -95,11 +95,14 @@ export function VendasPage() {
     (state) => state.loading
   );
 
+  const [caixaIdAnterior, setCaixaIdAnterior] = useState(
+    caixaAtual?.id ?? null
+  );
   const [vendas, setVendas] =
     useState<Venda[]>([]);
 
   const [loading, setLoading] =
-    useState(true);
+    useState(Boolean(caixaAtual));
 
   const [
     vendaSelecionada,
@@ -121,10 +124,22 @@ export function VendasPage() {
     setAcaoEmAndamento,
   ] = useState<AcaoVenda>(null);
 
+  const caixaIdAtual = caixaAtual?.id ?? null;
+
   const [
     modalCancelarAberto,
     setModalCancelarAberto,
   ] = useState(false);
+
+  if (caixaIdAnterior !== caixaIdAtual) {
+    setCaixaIdAnterior(caixaIdAtual);
+
+    if (!caixaAtual) {
+      setVendas([]);
+      setPaginaAtual(1);
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
     if (!caixaAtual) {
@@ -137,10 +152,6 @@ export function VendasPage() {
 
   useEffect(() => {
     if (!caixaAtual) {
-      setVendas([]);
-      setPaginaAtual(1);
-      setLoading(false);
-
       return;
     }
 

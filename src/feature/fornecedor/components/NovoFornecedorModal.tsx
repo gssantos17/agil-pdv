@@ -67,8 +67,6 @@ export function NovoFornecedorModal({
       return;
     }
 
-    setErro(null);
-
     const timeout = window.setTimeout(() => {
       nomeFantasiaInputRef.current?.focus();
     }, 100);

@@ -27,8 +27,8 @@ import { toast } from "sonner";
 
 import {
   CurrencyInput,
-  converterMoedaParaNumero,
 } from "../components/CurrencyInput";
+import { converterMoedaParaNumero } from "../utils/currency";
 
 import { FecharCaixaModal } from "../feature/caixa/components/FecharCaixaModal";
 

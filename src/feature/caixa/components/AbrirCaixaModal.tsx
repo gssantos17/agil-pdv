@@ -14,8 +14,8 @@ import { toast } from "sonner";
 
 import {
   CurrencyInput,
-  converterMoedaParaNumero,
 } from "../../../components/CurrencyInput";
+import { converterMoedaParaNumero } from "../../../utils/currency";
 
 import { ModalBase } from "../../../components/ModalBase";
 
@@ -51,8 +51,6 @@ export function AbrirCaixaModal({
     if (!aberto) {
       return;
     }
-
-    setErro(null);
 
     const timeout = window.setTimeout(() => {
       inputRef.current?.focus();

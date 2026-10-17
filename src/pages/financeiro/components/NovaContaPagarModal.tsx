@@ -52,8 +52,6 @@ export function NovaContaPagarModal({
       return;
     }
 
-    setErro(null);
-
     const timeout = window.setTimeout(() => {
       inputRef.current?.focus();
     }, 100);

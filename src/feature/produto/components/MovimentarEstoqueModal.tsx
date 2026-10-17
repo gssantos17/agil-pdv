@@ -42,16 +42,29 @@ export function MovimentarEstoqueModal({
   const [observacao, setObservacao] = useState("");
   const [erro, setErro] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [previousProps, setPreviousProps] = useState({
+    aberto: false,
+    produto: null as Produto | null,
+  });
+
+  if (
+    previousProps.aberto !== aberto ||
+    (aberto && previousProps.produto !== produto)
+  ) {
+    setPreviousProps({ aberto, produto });
+
+    if (aberto && produto) {
+      setTipoMovimentacao(TipoMovimentacaoEstoque.EntradaPorCompra);
+      setQuantidade("1");
+      setObservacao("");
+      setErro(null);
+    }
+  }
 
   useEffect(() => {
     if (!aberto || !produto) {
       return;
     }
-
-    setTipoMovimentacao(TipoMovimentacaoEstoque.EntradaPorCompra);
-    setQuantidade("1");
-    setObservacao("");
-    setErro(null);
 
     const timeout = window.setTimeout(() => {
       quantidadeInputRef.current?.focus();

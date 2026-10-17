@@ -9,8 +9,8 @@ import { Trash2 } from "lucide-react";
 
 import {
   WeightInput,
-  converterPesoParaNumero,
 } from "../../components/WeightInput";
+import { converterPesoParaNumero } from "../../utils/weight";
 
 import { calcularSubtotalItem } from "../../domain/pdv/calculators";
 

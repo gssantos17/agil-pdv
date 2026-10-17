@@ -40,7 +40,7 @@ export const produtoService = {
             ? error.response.data.mensagem
             : "Não foi possível cadastrar o produto.";
 
-        throw new Error(mensagem);
+        throw new Error(mensagem, { cause: error });
       }
 
       throw error;

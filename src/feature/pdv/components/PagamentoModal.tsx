@@ -17,8 +17,8 @@ import {
 
 import {
   CurrencyInput,
-  converterMoedaParaNumero,
 } from "../../../components/CurrencyInput";
+import { converterMoedaParaNumero } from "../../../utils/currency";
 
 import { ModalBase } from "../../../components/ModalBase";
 
@@ -189,6 +189,8 @@ export function PagamentoModal({
 
   const [confirmando, setConfirmando] =
     useState(false);
+  const [previousOpen, setPreviousOpen] =
+    useState(false);
 
   const totalVenda = obterTotal();
   const totalPago = obterTotalPago();
@@ -275,29 +277,22 @@ export function PagamentoModal({
     [pagamentos]
   );
 
+  if (aberto !== previousOpen) {
+    setPreviousOpen(aberto);
+
+    if (aberto) {
+      setErro(null);
+      setValorPagamento(
+        formatarValorParaInput(
+          pagamentoSelecionado?.valor ?? valorRestante
+        )
+      );
+    }
+  }
+
   useEffect(() => {
     if (!aberto) {
       return;
-    }
-
-    setErro(null);
-
-    const pagamentoAtual = pagamentos.find(
-      (pagamento) =>
-        pagamento.formaPagamento ===
-        formaPagamento
-    );
-
-    if (pagamentoAtual) {
-      setValorPagamento(
-        formatarValorParaInput(
-          pagamentoAtual.valor
-        )
-      );
-    } else {
-      setValorPagamento(
-        formatarValorParaInput(valorRestante)
-      );
     }
 
     const timeout = window.setTimeout(() => {

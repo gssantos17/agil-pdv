@@ -148,7 +148,7 @@ export function useProdutos() {
     setPaginaAtual(1);
   }
 
-  function handleProdutoCadastrado(_produto: Produto) {
+  function handleProdutoCadastrado() {
     setModalNovoProdutoAberto(false);
     setPaginaAtual(1);
   }

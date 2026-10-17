@@ -16,7 +16,8 @@ import {
 
 import { toast } from "sonner";
 
-import { CurrencyInput, converterMoedaParaNumero } from "../../../components/CurrencyInput";
+import { CurrencyInput } from "../../../components/CurrencyInput";
+import { converterMoedaParaNumero } from "../../../utils/currency";
 import { ModalBase } from "../../../components/ModalBase";
 import { produtoService } from "../../../services/produtoService";
 import { UnidadeMedida } from "../../../types";
@@ -94,8 +95,6 @@ export function NovoProdutoModal({
     if (!aberto) {
       return;
     }
-
-    setErro(null);
 
     const timeout = window.setTimeout(() => {
       nomeInputRef.current?.focus();

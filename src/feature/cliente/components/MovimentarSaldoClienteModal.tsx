@@ -14,8 +14,8 @@ import axios from "axios";
 
 import {
   CurrencyInput,
-  converterMoedaParaNumero,
 } from "../../../components/CurrencyInput";
+import { converterMoedaParaNumero } from "../../../utils/currency";
 import { ModalBase } from "../../../components/ModalBase";
 import { useClienteStore } from "../store/cliente-store";
 

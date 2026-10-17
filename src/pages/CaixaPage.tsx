@@ -19,8 +19,8 @@ import { toast } from "sonner";
 
 import {
   CurrencyInput,
-  converterMoedaParaNumero,
 } from "../components/CurrencyInput";
+import { converterMoedaParaNumero } from "../utils/currency";
 
 import { MovimentacoesCaixaCard } from "../feature/caixa/components/MovimentacoesCaixaCard";
 import { MovimentarCaixaModal } from "../feature/caixa/components/MovimentarCaixaModal";
@@ -69,6 +69,13 @@ export function CaixaPage() {
 
   const acao =
     searchParams.get("acao");
+  const [
+    gatilhoMovimentacaoAnterior,
+    setGatilhoMovimentacaoAnterior,
+  ] = useState<{
+    acao: string | null;
+    caixaAtual: typeof caixaAtual;
+  } | null>(null);
 
   useEffect(() => {
     async function carregarCaixa() {
@@ -84,17 +91,20 @@ export function CaixaPage() {
     void carregarCaixa();
   }, [buscarCaixaAberto]);
 
-  useEffect(() => {
-    if (
-      acao === "movimentar" &&
-      caixaAtual
-    ) {
+  if (
+    gatilhoMovimentacaoAnterior === null ||
+    gatilhoMovimentacaoAnterior.acao !== acao ||
+    gatilhoMovimentacaoAnterior.caixaAtual !== caixaAtual
+  ) {
+    setGatilhoMovimentacaoAnterior({
+      acao,
+      caixaAtual,
+    });
+
+    if (acao === "movimentar" && caixaAtual) {
       setModalMovimentacaoAberto(true);
     }
-  }, [
-    acao,
-    caixaAtual,
-  ]);
+  }
 
   async function handleAbrirCaixa(
     event: FormEvent

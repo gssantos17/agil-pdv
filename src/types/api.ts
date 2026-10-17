@@ -15,8 +15,7 @@ export interface ApiResponsePaginada<T> extends ApiResponse<T[]> {
   temProximaPagina: boolean;
 }
 
-export interface ApiResponsePaginadaComResumo<T, TResumo>
-  extends ApiResponse<{
+export type ApiResponsePaginadaComResumo<T, TResumo> = ApiResponse<{
     paginacao: {
       itens: T[];
       paginaAtual: number;
@@ -27,4 +26,4 @@ export interface ApiResponsePaginadaComResumo<T, TResumo>
       temProximaPagina: boolean;
     };
     resumo: TResumo;
-  }> {}
+  }>;

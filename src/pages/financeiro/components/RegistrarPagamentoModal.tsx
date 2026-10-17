@@ -1,6 +1,6 @@
 import { CreditCard, LoaderCircle } from "lucide-react";
 
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useState } from "react";
 
 import { ModalBase } from "../../../components/ModalBase";
 import { financeiroService } from "../../../services/financeiroService";
@@ -23,15 +23,22 @@ export function RegistrarPagamentoModal({
   const [valorPago, setValorPago] = useState("");
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [previousProps, setPreviousProps] = useState({
+    aberto: false,
+    conta: null as ContaReceber | null,
+  });
 
-  useEffect(() => {
-    if (!aberto || !conta) {
-      return;
+  if (
+    previousProps.aberto !== aberto ||
+    (aberto && previousProps.conta !== conta)
+  ) {
+    setPreviousProps({ aberto, conta });
+
+    if (aberto && conta) {
+      setValorPago(String((conta.saldoDevedor || 0).toFixed(2)).replace(".", ","));
+      setErro(null);
     }
-
-    setValorPago(String((conta.saldoDevedor || 0).toFixed(2)).replace(".", ","));
-    setErro(null);
-  }, [aberto, conta]);
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

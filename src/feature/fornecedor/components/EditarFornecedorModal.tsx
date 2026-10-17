@@ -63,18 +63,31 @@ export function EditarFornecedorModal({
 
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [previousProps, setPreviousProps] = useState({
+    aberto: false,
+    fornecedor: null as Fornecedor | null,
+  });
+
+  if (
+    previousProps.aberto !== aberto ||
+    (aberto && previousProps.fornecedor !== fornecedor)
+  ) {
+    setPreviousProps({ aberto, fornecedor });
+
+    if (aberto && fornecedor) {
+      setNomeFantasia(fornecedor.nomeFantasia ?? "");
+      setRazaoSocial(fornecedor.razaoSocial ?? "");
+      setContatoVendedor(fornecedor.contatoVendedor ?? "");
+      setTelefone(fornecedor.telefone ?? "");
+      setCnpj(fornecedor.cnpj ? formatarCnpj(fornecedor.cnpj) : "");
+      setErro(null);
+    }
+  }
 
   useEffect(() => {
     if (!aberto || !fornecedor) {
       return;
     }
-
-    setNomeFantasia(fornecedor.nomeFantasia ?? "");
-    setRazaoSocial(fornecedor.razaoSocial ?? "");
-    setContatoVendedor(fornecedor.contatoVendedor ?? "");
-    setTelefone(fornecedor.telefone ?? "");
-    setCnpj(fornecedor.cnpj ? formatarCnpj(fornecedor.cnpj) : "");
-    setErro(null);
 
     const timeout = window.setTimeout(() => {
       nomeFantasiaInputRef.current?.focus();

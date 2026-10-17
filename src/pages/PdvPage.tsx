@@ -240,7 +240,6 @@ export function PdvPage() {
     consultaCaixaIniciadaRef.current = true;
 
     if (caixaAtual) {
-      setInicializandoCaixa(false);
       return;
     }
 

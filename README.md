@@ -51,8 +51,10 @@ Aplicação web de ponto de venda e gestão, construída em React e TypeScript. 
 | `npm run build` | Executa o type-check do TypeScript e gera o build de produção em `dist/` |
 | `npm run preview` | Serve localmente o build de produção |
 | `npm run lint` | Executa ESLint |
+| `npm test` | Verifica tipos dos testes e executa-os uma vez |
+| `npm run test:watch` | Executa os testes em modo de observação |
 
-O projeto ainda não define um script de testes automatizados no `package.json`.
+Os testes de domínio ficam em `tests/domain`.
 
 ## Estrutura principal
 

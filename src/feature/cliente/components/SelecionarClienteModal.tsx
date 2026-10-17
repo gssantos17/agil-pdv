@@ -68,8 +68,6 @@ export function SelecionarClienteModal({
       return;
     }
 
-    setErro(null);
-
     const timeout = window.setTimeout(() => {
       inputRef.current?.focus();
     }, 100);
@@ -87,8 +85,6 @@ export function SelecionarClienteModal({
     const termoNormalizado = termo.trim();
 
     if (termoNormalizado.length < 2) {
-      setClientes([]);
-      setErro(null);
       return;
     }
 
@@ -205,9 +201,15 @@ export function SelecionarClienteModal({
                 name="buscaCliente"
                 type="search"
                 value={termo}
-                onChange={(event) =>
-                  setTermo(event.target.value)
-                }
+                onChange={(event) => {
+                  const novoTermo = event.target.value;
+                  setTermo(novoTermo);
+
+                  if (novoTermo.trim().length < 2) {
+                    setClientes([]);
+                    setErro(null);
+                  }
+                }}
                 placeholder="Digite pelo menos 2 caracteres"
                 autoComplete="off"
                 disabled={loading}

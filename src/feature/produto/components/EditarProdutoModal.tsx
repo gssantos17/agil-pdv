@@ -16,7 +16,8 @@ import {
 
 import { toast } from "sonner";
 
-import { CurrencyInput, converterMoedaParaNumero } from "../../../components/CurrencyInput";
+import { CurrencyInput } from "../../../components/CurrencyInput";
+import { converterMoedaParaNumero } from "../../../utils/currency";
 import { ModalBase } from "../../../components/ModalBase";
 import { produtoService } from "../../../services/produtoService";
 import { UnidadeMedida } from "../../../types";
@@ -68,6 +69,10 @@ export function EditarProdutoModal({
     estoqueAtual?: string;
     estoqueMinimo?: string;
   }>({});
+  const [previousProps, setPreviousProps] = useState({
+    aberto: false,
+    produto: null as Produto | null,
+  });
 
   function limparErroCampo(campo: keyof typeof errosCampos) {
     setErrosCampos((anterior) => ({
@@ -76,22 +81,31 @@ export function EditarProdutoModal({
     }));
   }
 
+  if (
+    previousProps.aberto !== aberto ||
+    (aberto && previousProps.produto !== produto)
+  ) {
+    setPreviousProps({ aberto, produto });
+
+    if (aberto && produto) {
+      setNome(produto.nome ?? "");
+      setCodigoBarras(produto.codigoBarras ?? "");
+      setCategoriaId(String(produto.categoriaId ?? ""));
+      setPrecoCusto(String(produto.precoCusto ?? "0"));
+      setPrecoVenda(String(produto.precoVenda ?? "0"));
+      setUnidadeMedida(Number(produto.unidadeMedida ?? UnidadeMedida.UN));
+      setEstoqueAtual(String(produto.estoqueAtual ?? "0"));
+      setEstoqueMinimo(String(produto.estoqueMinimo ?? "0"));
+      setAtivo(Boolean(produto.ativo));
+      setErro(null);
+      setErrosCampos({});
+    }
+  }
+
   useEffect(() => {
     if (!aberto || !produto) {
       return;
     }
-
-    setNome(produto.nome ?? "");
-    setCodigoBarras(produto.codigoBarras ?? "");
-    setCategoriaId(String(produto.categoriaId ?? ""));
-    setPrecoCusto(String(produto.precoCusto ?? "0"));
-    setPrecoVenda(String(produto.precoVenda ?? "0"));
-    setUnidadeMedida(Number(produto.unidadeMedida ?? UnidadeMedida.UN));
-    setEstoqueAtual(String(produto.estoqueAtual ?? "0"));
-    setEstoqueMinimo(String(produto.estoqueMinimo ?? "0"));
-    setAtivo(Boolean(produto.ativo));
-    setErro(null);
-    setErrosCampos({});
 
     const timeout = window.setTimeout(() => {
       nomeInputRef.current?.focus();

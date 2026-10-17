@@ -56,8 +56,6 @@ export function NovoUsuarioModal({
       return;
     }
 
-    setErro(null);
-
     const timeout = window.setTimeout(() => {
       nomeInputRef.current?.focus();
     }, 100);

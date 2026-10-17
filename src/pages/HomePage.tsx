@@ -17,6 +17,7 @@ import { toast } from "sonner";
 
 import { AtalhoCard } from "../components/home/AtalhoCard";
 import { CaixaStatusCard } from "../components/home/CaixaStatusCard";
+import { ResumoAdministradorCard } from "../components/home/ResumoAdministradorCard";
 
 import { AbrirCaixaModal } from "../feature/caixa/components/AbrirCaixaModal";
 import { useCaixaStore } from "../feature/caixa/store/caixa-store";
@@ -133,6 +134,8 @@ export function HomePage() {
             Início
           </h1>
         </header>
+
+        {ehAdministrador && <ResumoAdministradorCard />}
 
         <div className="mb-6">
           <CaixaStatusCard

@@ -63,21 +63,33 @@ export function EditarClienteModal({
   const [apelido, setApelido] = useState("");
   const [telefone, setTelefone] = useState("");
   const [cpfCnpj, setCpfCnpj] = useState("");
-  
 
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [previousProps, setPreviousProps] = useState({
+    aberto: false,
+    cliente: null as Cliente | null,
+  });
+
+  if (
+    previousProps.aberto !== aberto ||
+    (aberto && previousProps.cliente !== cliente)
+  ) {
+    setPreviousProps({ aberto, cliente });
+
+    if (aberto && cliente) {
+      setNome(cliente.nome ?? "");
+      setApelido(cliente.apelido ?? "");
+      setTelefone(cliente.telefone ?? "");
+      setCpfCnpj(cliente.cpfCnpj ? formatarCpfCnpj(cliente.cpfCnpj) : "");
+      setErro(null);
+    }
+  }
 
   useEffect(() => {
     if (!aberto || !cliente) {
       return;
     }
-
-    setNome(cliente.nome ?? "");
-    setApelido(cliente.apelido ?? "");
-    setTelefone(cliente.telefone ?? "");
-    setCpfCnpj(cliente.cpfCnpj ? formatarCpfCnpj(cliente.cpfCnpj) : "");
-    setErro(null);
 
     const timeout = window.setTimeout(() => {
       nomeInputRef.current?.focus();

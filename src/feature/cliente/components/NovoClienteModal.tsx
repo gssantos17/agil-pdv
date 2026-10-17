@@ -12,8 +12,8 @@ import {
 
 import {
   CurrencyInput,
-  converterMoedaParaNumero,
 } from "../../../components/CurrencyInput";
+import { converterMoedaParaNumero } from "../../../utils/currency";
 import { ModalBase } from "../../../components/ModalBase";
 import { clienteService } from "../../../services/clienteService";
 
@@ -74,8 +74,6 @@ export function NovoClienteModal({
     if (!aberto) {
       return;
     }
-
-    setErro(null);
 
     const timeout = window.setTimeout(() => {
       nomeInputRef.current?.focus();

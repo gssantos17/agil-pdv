@@ -12,8 +12,8 @@ import {
 
 import {
   CurrencyInput,
-  converterMoedaParaNumero,
 } from "../../../components/CurrencyInput";
+import { converterMoedaParaNumero } from "../../../utils/currency";
 
 import { ModalBase } from "../../../components/ModalBase";
 
@@ -74,15 +74,27 @@ export function AplicarDescontoModal({
 
   const subtotal = obterSubtotal();
 
+  const [previousProps, setPreviousProps] = useState({
+    aberto: false,
+    descontoAtual,
+  });
+
+  if (
+    previousProps.aberto !== aberto ||
+    (aberto && previousProps.descontoAtual !== descontoAtual)
+  ) {
+    setPreviousProps({ aberto, descontoAtual });
+
+    if (aberto) {
+      setErro(null);
+      setValorDesconto(formatarValorParaInput(descontoAtual));
+    }
+  }
+
   useEffect(() => {
     if (!aberto) {
       return;
     }
-
-    setErro(null);
-    setValorDesconto(
-      formatarValorParaInput(descontoAtual)
-    );
 
     const timeout = window.setTimeout(() => {
       inputRef.current?.focus();
