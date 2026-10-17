@@ -13,6 +13,7 @@ export interface CriarItemVendaRequest {
 export interface CriarVendaRequest {
   caixaId: number;
   clienteId: number | null;
+  enderecoEntrega?: string | null;
   desconto: number;
   itens: CriarItemVendaRequest[];
   pagamentos: CriarPagamentoRequest[];
@@ -34,6 +35,7 @@ export interface Venda {
   usuarioId: number;
   clienteId: number | null;
   nomeCliente: string | null;
+  enderecoEntrega?: string | null;
   subtotal: number;
   desconto: number;
   total: number;

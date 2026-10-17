@@ -647,6 +647,10 @@ export function VendasPage() {
                             </th>
 
                             <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                              Endereço
+                            </th>
+
+                            <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                               Data
                             </th>
 
@@ -731,9 +735,20 @@ export function VendasPage() {
                                   </td>
 
                                   <td className="px-5 py-4">
-                                    <span className="block max-w-64 truncate text-sm text-[var(--text-strong)]">
-                                      {venda.nomeCliente ||
-                                        "Consumidor não identificado"}
+                                    <div className="max-w-72">
+                                      <span className="block truncate text-sm text-[var(--text-strong)]">
+                                        {venda.nomeCliente ||
+                                          "Consumidor não identificado"}
+                                      </span>
+                                    </div>
+                                  </td>
+
+                                  <td className="px-5 py-4">
+                                    <span
+                                      title={venda.enderecoEntrega || "Retirada"}
+                                      className="block max-w-64 whitespace-pre-wrap break-words text-sm text-[var(--text-muted)]"
+                                    >
+                                      {venda.enderecoEntrega || "Retirada"}
                                     </span>
                                   </td>
 

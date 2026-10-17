@@ -199,6 +199,17 @@ export function DetalhesVendaModal({
                     "Consumidor não identificado"}
                 </strong>
               </div>
+
+              {venda.enderecoEntrega && (
+                <div className="mt-3 text-sm">
+                  <span className="text-[var(--text-muted)]">
+                    Endereço de entrega:
+                  </span>
+                  <p className="mt-1 whitespace-pre-wrap font-medium text-[var(--text-strong)]">
+                    {venda.enderecoEntrega}
+                  </p>
+                </div>
+              )}
             </div>
 
             <div className="sm:text-right">

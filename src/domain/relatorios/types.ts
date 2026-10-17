@@ -32,6 +32,7 @@ export interface VendaAnaliticaRelatorio {
   dataHora: string;
   nomeOperador: string;
   nomeCliente: string;
+  enderecoEntrega: string | null;
   total: number;
   status: number;
   pagamentos: string;

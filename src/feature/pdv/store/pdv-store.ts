@@ -37,6 +37,7 @@ export type { ItemPdv } from "../../../domain/pdv/types";
 
 interface PdvState {
   cliente: Cliente | null;
+  enderecoEntrega: string;
   itens: ItemPdv[];
   desconto: number;
   pagamentos: CriarPagamentoRequest[];
@@ -45,6 +46,7 @@ interface PdvState {
   ultimaVenda: Venda | null;
 
   definirCliente: (cliente: Cliente | null) => void;
+  definirEnderecoEntrega: (endereco: string) => void;
 
   adicionarProduto: (
     produto: ProdutoPdv,
@@ -83,6 +85,7 @@ interface PdvState {
 export const usePdvStore = create<PdvState>(
   (set, get) => ({
     cliente: null,
+    enderecoEntrega: "",
     itens: [],
     desconto: 0,
     pagamentos: [],
@@ -92,6 +95,10 @@ export const usePdvStore = create<PdvState>(
 
     definirCliente(cliente) {
       set({ cliente });
+    },
+
+    definirEnderecoEntrega(endereco) {
+      set({ enderecoEntrega: endereco });
     },
 
     adicionarProduto(
@@ -374,6 +381,7 @@ export const usePdvStore = create<PdvState>(
     async finalizarVenda() {
       const {
         cliente,
+        enderecoEntrega,
         itens,
         desconto,
         pagamentos,
@@ -418,6 +426,8 @@ export const usePdvStore = create<PdvState>(
             caixaId: caixaAberta.id,
             clienteId:
               cliente?.id ?? null,
+            enderecoEntrega:
+              enderecoEntrega.trim() || null,
             desconto,
             itens: itens.map(
               (item) => ({
@@ -432,6 +442,7 @@ export const usePdvStore = create<PdvState>(
 
         set({
           cliente: null,
+          enderecoEntrega: "",
           itens: [],
           desconto: 0,
           pagamentos: [],
@@ -447,6 +458,7 @@ export const usePdvStore = create<PdvState>(
     limparVenda() {
       set({
         cliente: null,
+        enderecoEntrega: "",
         itens: [],
         desconto: 0,
         pagamentos: [],

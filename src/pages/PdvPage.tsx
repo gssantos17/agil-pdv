@@ -10,6 +10,7 @@ import { toast } from "sonner";
 
 import { AtalhosPdv } from "../components/pdv/AtalhosPdv";
 import { ClienteVendaCard } from "../components/pdv/ClienteVendaCard";
+import { EnderecoEntregaVendaCard } from "../components/pdv/EnderecoEntregaVendaCard";
 import {
   ItensVendaCard,
   type ItensVendaCardRef,
@@ -69,6 +70,10 @@ export function PdvPage() {
     (state) => state.cliente
   );
 
+  const enderecoEntrega = usePdvStore(
+    (state) => state.enderecoEntrega
+  );
+
   const itens = usePdvStore(
     (state) => state.itens
   );
@@ -87,6 +92,10 @@ export function PdvPage() {
 
   const definirCliente = usePdvStore(
     (state) => state.definirCliente
+  );
+
+  const definirEnderecoEntrega = usePdvStore(
+    (state) => state.definirEnderecoEntrega
   );
 
   const adicionarProduto = usePdvStore(
@@ -460,6 +469,11 @@ export function PdvPage() {
                 onAdicionarProduto={
                   adicionarProduto
                 }
+              />
+
+              <EnderecoEntregaVendaCard
+                endereco={enderecoEntrega}
+                onChange={definirEnderecoEntrega}
               />
 
               <ClienteVendaCard

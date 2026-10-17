@@ -405,7 +405,7 @@ export function RelatoriosPage() {
             ) : (
               <>
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[900px] text-left text-sm">
+                  <table className="w-full min-w-[1040px] text-left text-sm">
                     <thead className="bg-[var(--surface-secondary)] text-xs uppercase tracking-wide text-[var(--text-muted)]">
                       <tr>
                         <th className="w-12 px-4 py-3" aria-label="Detalhes" />
@@ -413,6 +413,7 @@ export function RelatoriosPage() {
                         <th className="px-4 py-3">Data e hora</th>
                         <th className="px-4 py-3">Operador</th>
                         <th className="px-4 py-3">Cliente</th>
+                        <th className="px-4 py-3">Entrega</th>
                         <th className="px-4 py-3">Total</th>
                         <th className="px-4 py-3">Pagamento</th>
                         <th className="px-4 py-3">Status</th>
@@ -452,6 +453,13 @@ export function RelatoriosPage() {
                               </td>
                               <td className="px-4 py-3">{venda.nomeOperador}</td>
                               <td className="px-4 py-3">{venda.nomeCliente}</td>
+                              <td className="max-w-56 px-4 py-3">
+                                {venda.enderecoEntrega ? (
+                                  <span className="block whitespace-pre-wrap">{venda.enderecoEntrega}</span>
+                                ) : (
+                                  <span className="text-[var(--text-muted)]">Retirada</span>
+                                )}
+                              </td>
                               <td className="whitespace-nowrap px-4 py-3 font-medium">
                                 {formatadorMoeda.format(venda.total)}
                               </td>
@@ -469,7 +477,7 @@ export function RelatoriosPage() {
                             </tr>
                             {expandida && (
                               <tr className="bg-[var(--surface-secondary)]">
-                                <td colSpan={8} className="px-8 py-4">
+                                <td colSpan={9} className="px-8 py-4">
                                   {detalhe ? (
                                     detalhe.itens.length ? (
                                       <div className="overflow-x-auto">

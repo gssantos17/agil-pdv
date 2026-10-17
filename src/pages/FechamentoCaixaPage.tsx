@@ -744,6 +744,11 @@ export function FechamentoCaixaPage() {
                                   ? "s"
                                   : ""}
                               </p>
+                              {venda.enderecoEntrega && (
+                                <p className="mt-1 text-xs font-medium text-[var(--text-strong)]">
+                                  Entrega: {venda.enderecoEntrega}
+                                </p>
+                              )}
                             </div>
 
                             <strong

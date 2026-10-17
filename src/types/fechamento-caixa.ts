@@ -39,6 +39,7 @@ export interface VendaFechamentoCaixa {
   numeroSequencial: number;
   usuarioId: number;
   clienteId: number | null;
+  enderecoEntrega?: string | null;
   subtotal: number;
   desconto: number;
   total: number;

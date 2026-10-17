@@ -97,10 +97,10 @@ O cenário de teste atual usa Caddy para servir o frontend e encaminhar `/api` p
 
 Crie o banco e o usuário PostgreSQL conforme o ambiente. Em banco novo, aplique os scripts SQL descritos no README do backend, começando por `01_init_schema.sql` e, para dados de desenvolvimento, opcionalmente `02_seed_data.sql`.
 
-O iniciador lê os valores de `C:\Caddy\AgilPdv.settings.json` e os fornece à API como variáveis de ambiente. Crie esse arquivo a partir do modelo `AgilPdv.settings.example.json`:
+O iniciador lê os valores de `C:\Caddy\AgilPdv.settings.json` e os fornece à API como variáveis de ambiente. O modelo `AgilPdv.settings.example.json` pertence ao repositório do servidor Caddy. Copie-o para criar o arquivo local:
 
 ```powershell
-Copy-Item .\AgilPdv.settings.example.json C:\Caddy\AgilPdv.settings.json
+Copy-Item C:\Caddy\AgilPdv.settings.example.json C:\Caddy\AgilPdv.settings.json
 notepad C:\Caddy\AgilPdv.settings.json
 ```
 
@@ -158,7 +158,7 @@ O iniciador verifica se o JSON existe, se os valores foram preenchidos e se a ch
      --output C:\Caddy\api
    ```
 
-3. Obtenha do repositório do servidor Caddy os arquivos operacionais `Start-AgilPdv.bat`, `Start-AgilPdv.ps1`, `Backup-AgilPdv.ps1` e `AgilPdv-Backup.bat`, além do exemplo `AgilPdv.settings.example.json`. Eles não fazem parte do frontend. Crie `AgilPdv.settings.json` a partir do exemplo e informe as credenciais reais. O iniciador espera encontrar também `caddy.exe`, `Caddyfile`, `www\index.html`, `api\AgilPdv.Api.exe` e a instalação local do PostgreSQL nos caminhos acima. O `Start-AgilPdv.ps1` inicia o PostgreSQL se ele não estiver ativo.
+3. Obtenha do repositório do servidor Caddy os arquivos operacionais `Start-AgilPdv.bat`, `Start-AgilPdv.ps1`, `Backup-AgilPdv.ps1`, `AgilPdv-Backup.bat` e `AgilPdv.settings.example.json`. Eles não fazem parte do frontend. Crie `AgilPdv.settings.json` a partir do exemplo e informe as credenciais reais. O iniciador espera encontrar também `caddy.exe`, `Caddyfile`, `www\index.html`, `api\AgilPdv.Api.exe` e a instalação local do PostgreSQL nos caminhos acima. O `Start-AgilPdv.ps1` inicia o PostgreSQL se ele não estiver ativo.
 
 ### Configurar e executar o Caddy
 
@@ -204,6 +204,8 @@ O iniciador não cria o banco nem migra o schema; essas etapas continuam manuais
 O utilitário operacional fica em `C:\Caddy`. Abra `C:\Caddy\AgilPdv-Backup.bat` para inicializar a chave, fazer backup manual, configurar o agendamento, restaurar um backup ou abrir a pasta de arquivos. O script usa as ferramentas PostgreSQL em `%USERPROFILE%\PostgreSQL\bin`; os arquivos criptografados e o log ficam em `C:\Caddy\backups`.
 
 Na primeira execução, escolha **1** no menu e guarde a chave de recuperação em um gerenciador de senhas ou outro local seguro fora do computador e de qualquer pasta sincronizada. Ela é exibida uma única vez. Se a criptografia já estiver inicializada, a opção 1 informa isso e não substitui a chave. A chave local DPAPI funciona apenas para a conta Windows atual; em outra máquina ou depois de formatar, a restauração pede a chave de recuperação. Sem essa chave, preserve o computador e a conta Windows que ainda conseguem usar a cópia DPAPI; não renomeie nem remova `backup-key.dpapi`, pois os backups existentes dependem dela.
+
+No PDV, o campo opcional **Endereço de entrega** determina a modalidade: preenchido, a venda é uma entrega; vazio, é retirada. O endereço livre fica gravado na venda e aparece no comprovante térmico/PDF, na listagem e nos relatórios analíticos. Para bancos existentes, aplique o script `11_endereco_entrega_venda.sql` do repositório backend antes de usar a versão que inclui esse campo.
 
 Escolha **2** para criar e validar um backup manual. O primeiro backup também é restaurado em um banco temporário para validar o ciclo. Escolha **3** para instalar a tarefa diária; informe o horário de fechamento no formato `HH:mm`. Ela executa às `02:00`, `06:00`, `10:00`, `14:00`, `18:00`, `22:00` e no horário informado, enquanto a conta Windows estiver conectada.
 
