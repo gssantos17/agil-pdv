@@ -10,6 +10,7 @@ import {
   Menu,
   Package,
   ReceiptText,
+  Settings,
   ShoppingCart,
   Users,
   WalletCards,
@@ -31,6 +32,9 @@ import {
 import { useAuthStore } from "../feature/auth/store/auth-store";
 import { useCaixaStore } from "../feature/caixa/store/caixa-store";
 import { usePdvStore } from "../feature/pdv/store/pdv-store";
+import { configuracaoEmpresaService } from "../services/configuracaoEmpresaService";
+import { obterUrlRecursoApi } from "../services/api";
+import type { ConfiguracaoEmpresa } from "../domain/empresa/types";
 
 import { PerfilUsuario } from "../types";
 
@@ -153,6 +157,12 @@ const menuGroups: MenuGroup[] = [
         icon: Users,
         adminOnly: true,
       },
+      {
+        label: "Configurações da empresa",
+        path: "/configuracoes/empresa",
+        icon: Settings,
+        adminOnly: true,
+      },
     ],
   },
 ];
@@ -222,6 +232,49 @@ export function MainLayout() {
     useState<SubmenuPosition | null>(null);
   const submenuButtonRef = useRef<HTMLButtonElement>(null);
   const [saindo, setSaindo] = useState(false);
+  const [configuracaoEmpresa, setConfiguracaoEmpresa] =
+    useState<ConfiguracaoEmpresa | null>(null);
+
+  useEffect(() => {
+    let ativo = true;
+    const carregarConfiguracao = () => {
+      configuracaoEmpresaService
+        .obterPublica()
+        .then((configuracao) => {
+          if (ativo) {
+            setConfiguracaoEmpresa(configuracao);
+            document.title = configuracao.nomeAplicacao;
+          }
+        })
+        .catch((error: unknown) => {
+          console.error("Não foi possível carregar a identidade da empresa:", error);
+        });
+    };
+
+    const atualizarConfiguracao = (event: Event) => {
+      if (event instanceof CustomEvent) {
+        const configuracao = event.detail as ConfiguracaoEmpresa;
+        setConfiguracaoEmpresa(configuracao);
+        document.title = configuracao.nomeAplicacao;
+        return;
+      }
+
+      carregarConfiguracao();
+    };
+
+    carregarConfiguracao();
+    window.addEventListener(
+      configuracaoEmpresaService.eventoAtualizada,
+      atualizarConfiguracao
+    );
+    return () => {
+      ativo = false;
+      window.removeEventListener(
+        configuracaoEmpresaService.eventoAtualizada,
+        atualizarConfiguracao
+      );
+    };
+  }, []);
 
   const nomeOperador = usuario?.nome ?? "Operador";
   const nomePerfil = obterNomePerfil(usuario?.perfil);
@@ -317,17 +370,25 @@ export function MainLayout() {
             to="/"
             className="flex items-center gap-3"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-700 text-sm font-bold text-white dark:bg-slate-200 dark:text-slate-900">
-              AP
-            </div>
+            {configuracaoEmpresa?.logoUrl ? (
+              <img
+                src={obterUrlRecursoApi(configuracaoEmpresa.logoUrl)}
+                alt=""
+                className="h-9 w-9 rounded-lg object-contain"
+              />
+            ) : (
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-700 text-sm font-bold text-white dark:bg-slate-200 dark:text-slate-900">
+                AP
+              </div>
+            )}
 
             <div>
               <strong className="block text-base font-semibold leading-tight text-[var(--text-strong)]">
-                Ágil PDV
+                {configuracaoEmpresa?.nomeAplicacao || "Ágil PDV"}
               </strong>
 
               <span className="hidden text-xs text-[var(--text-muted)] sm:block">
-                Automação comercial
+                {configuracaoEmpresa?.nomeFantasia || "Automação comercial"}
               </span>
             </div>
           </NavLink>

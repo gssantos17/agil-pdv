@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { CrudPage } from "../../components/crud/PaginaCrud";
 import { useAuthStore } from "../../feature/auth/store/auth-store";
+import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { clienteService } from "../../services/clienteService";
 import { financeiroService } from "../../services/financeiroService";
 import {
@@ -66,6 +67,7 @@ export function ContasReceberPage() {
   const [modalNovaAberta, setModalNovaAberta] = useState(false);
   const [contaSelecionada, setContaSelecionada] = useState<ContaReceber | null>(null);
   const [contaHistoricoSelecionada, setContaHistoricoSelecionada] = useState<ContaReceber | null>(null);
+  const buscaDebounced = useDebouncedValue(termoBuscaCliente.trim(), 300);
 
   const contasFiltradas = useMemo(() => contas, [contas]);
 
@@ -84,6 +86,14 @@ export function ContasReceberPage() {
   }, []);
 
   useEffect(() => {
+    let ativo = true;
+
+    if (buscaDebounced !== termoBuscaCliente.trim()) {
+      return () => {
+        ativo = false;
+      };
+    }
+
     async function carregarContas() {
       try {
         setLoading(true);
@@ -91,26 +101,39 @@ export function ContasReceberPage() {
         const response = await financeiroService.listarContasReceber({
           pagina: paginaAtual,
           limite: 10,
-          busca: termoBuscaCliente.trim() || undefined,
+          busca: buscaDebounced || undefined,
           status: statusFiltro === "todos" ? undefined : statusFiltro,
           dataInicio: dataInicio || undefined,
           dataFim: dataFim || undefined,
         });
 
+        if (!ativo) {
+          return;
+        }
+
         setContas(response.dados ?? []);
         setTotalRegistros(response.totalRegistros ?? 0);
       } catch (error) {
+        if (!ativo) {
+          return;
+        }
+
         console.error("Erro ao carregar contas a receber:", error);
         toast.error("Não foi possível carregar as contas a receber.");
         setContas([]);
         setTotalRegistros(0);
       } finally {
-        setLoading(false);
+        if (ativo) {
+          setLoading(false);
+        }
       }
     }
 
     void carregarContas();
-  }, [paginaAtual, termoBuscaCliente, statusFiltro, dataInicio, dataFim]);
+    return () => {
+      ativo = false;
+    };
+  }, [paginaAtual, termoBuscaCliente, buscaDebounced, statusFiltro, dataInicio, dataFim]);
 
   const resumo = useMemo(() => {
     const pendentes = contas.filter(
@@ -255,7 +278,7 @@ export function ContasReceberPage() {
             />
           </div>
         }
-        loading={loading}
+        loading={loading || buscaDebounced !== termoBuscaCliente.trim()}
         emptyState={emptyState}
         totalItems={totalRegistros || contasFiltradas.length}
         currentPage={paginaAtual}

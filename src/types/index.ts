@@ -12,3 +12,4 @@ export * from "./fornecedor";
 export * from "./fechamento-caixa";
 export * from "./financeiro";
 export * from "../domain/relatorios/types";
+export * from "../domain/empresa/types";

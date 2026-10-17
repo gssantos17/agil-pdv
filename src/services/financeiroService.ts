@@ -14,47 +14,88 @@ import type {
   RegistrarPagamentoContaReceberRequest,
 } from "../types";
 
+type PendingRequestMap<T> = Map<string, Promise<T>>;
+
+const contasReceberPendentes: PendingRequestMap<ApiResponsePaginada<ContaReceber>> =
+  new Map();
+const contasPagarPendentes: PendingRequestMap<ApiResponsePaginada<ContaPagar>> =
+  new Map();
+
+function deduplicarRequisicao<T>(
+  requisicoes: PendingRequestMap<T>,
+  chave: string,
+  requisitar: () => Promise<T>
+): Promise<T> {
+  const existente = requisicoes.get(chave);
+  if (existente) {
+    return existente;
+  }
+
+  const pendente = requisitar().finally(() => {
+    if (requisicoes.get(chave) === pendente) {
+      requisicoes.delete(chave);
+    }
+  });
+  requisicoes.set(chave, pendente);
+  return pendente;
+}
+
+function invalidarListasDeContas(): void {
+  contasReceberPendentes.clear();
+  contasPagarPendentes.clear();
+}
+
 export const financeiroService = {
   async listarContasReceber(
     params: ListarContasReceberParams = {}
   ): Promise<ApiResponsePaginada<ContaReceber>> {
-    const { data } = await api.get<ApiResponsePaginada<ContaReceber>>(
-      "/Financeiro/contas-a-receber",
-      {
-        params: {
-          ClienteId: params.clienteId,
-          Status: params.status,
-          DataInicio: params.dataInicio,
-          DataFim: params.dataFim,
-          Busca: params.busca,
-          Pagina: params.pagina ?? 1,
-          Limite: params.limite ?? 20,
-        },
+    const consulta = {
+      ClienteId: params.clienteId,
+      Status: params.status,
+      DataInicio: params.dataInicio,
+      DataFim: params.dataFim,
+      Busca: params.busca,
+      Pagina: params.pagina ?? 1,
+      Limite: params.limite ?? 20,
+    };
+
+    return deduplicarRequisicao(
+      contasReceberPendentes,
+      JSON.stringify(consulta),
+      async () => {
+        const { data } = await api.get<ApiResponsePaginada<ContaReceber>>(
+          "/Financeiro/contas-a-receber",
+          { params: consulta }
+        );
+        return data;
       }
     );
-
-    return data;
   },
 
   async listarContasPagar(
     params: ListarContasPagarParams = {}
   ): Promise<ApiResponsePaginada<ContaPagar>> {
-    const { data } = await api.get<ApiResponsePaginada<ContaPagar>>(
-      "/Financeiro/contas-a-pagar",
-      {
-        params: {
-          FornecedorId: params.fornecedorId,
-          Status: params.status,
-          DataInicio: params.dataInicio,
-          DataFim: params.dataFim,
-          Busca: params.busca,
-          Pagina: params.pagina ?? 1,
-          Limite: params.limite ?? 20,
-        },
+    const consulta = {
+      FornecedorId: params.fornecedorId,
+      Status: params.status,
+      DataInicio: params.dataInicio,
+      DataFim: params.dataFim,
+      Busca: params.busca,
+      Pagina: params.pagina ?? 1,
+      Limite: params.limite ?? 20,
+    };
+
+    return deduplicarRequisicao(
+      contasPagarPendentes,
+      JSON.stringify(consulta),
+      async () => {
+        const { data } = await api.get<ApiResponsePaginada<ContaPagar>>(
+          "/Financeiro/contas-a-pagar",
+          { params: consulta }
+        );
+        return data;
       }
     );
-
-    return data;
   },
   async criarContaReceber(
     request: CriarContaReceberRequest
@@ -64,6 +105,7 @@ export const financeiroService = {
       request
     );
 
+    invalidarListasDeContas();
     return data.dados;
   },
 
@@ -94,6 +136,7 @@ export const financeiroService = {
       request
     );
 
+    invalidarListasDeContas();
     return data.dados;
   },
 
@@ -115,6 +158,7 @@ export const financeiroService = {
       request
     );
 
+    invalidarListasDeContas();
     return data.dados;
   },
 
@@ -150,6 +194,7 @@ export const financeiroService = {
       request
     );
 
+    invalidarListasDeContas();
     return data.dados;
   },
 

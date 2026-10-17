@@ -26,6 +26,7 @@ import { ProdutosPage } from "../pages/produtos/ProdutosPage";
 import { RelatoriosPage } from "../pages/RelatoriosPage";
 import { FluxoFinanceiroPage } from "../pages/relatorios/FluxoFinanceiroPage";
 import { ContasFinanceirasPage } from "../pages/relatorios/ContasFinanceirasPage";
+import { ConfiguracoesEmpresaPage } from "../pages/configuracoes/ConfiguracoesEmpresaPage";
 import { UsuariosPage } from "../pages/usuarios/UsuariosPage";
 import { VendasPage } from "../pages/VendasPage";
 
@@ -125,6 +126,10 @@ export function AppRouter() {
           <Route
             path="usuarios"
             element={<UsuariosPage />}
+          />
+          <Route
+            path="configuracoes/empresa"
+            element={<ConfiguracoesEmpresaPage />}
           />
 
           <Route

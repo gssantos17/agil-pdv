@@ -16,6 +16,16 @@ interface PendingRequest {
 }
 
 const apiBaseUrl = import.meta.env.VITE_API_URL || "/api/v1";
+
+export function obterUrlRecursoApi(caminho: string): string {
+  const base = import.meta.env.VITE_API_URL;
+  if (!base || base.startsWith("/")) {
+    return caminho;
+  }
+
+  return new URL(caminho, new URL(base).origin).toString();
+}
+
 const csrfApi = axios.create({
   baseURL: apiBaseUrl,
   withCredentials: true,

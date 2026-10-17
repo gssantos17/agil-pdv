@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { CrudPage } from "../../components/crud/PaginaCrud";
+import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { financeiroService } from "../../services/financeiroService";
 import { fornecedorService } from "../../services/fornecedorService";
 import { StatusContaPagar, type ContaPagar, type Fornecedor } from "../../types";
@@ -55,6 +56,7 @@ export function ContasPagarPage() {
   const [modalNovaAberta, setModalNovaAberta] = useState(false);
   const [contaSelecionada, setContaSelecionada] = useState<ContaPagar | null>(null);
   const [contaHistoricoSelecionada, setContaHistoricoSelecionada] = useState<ContaPagar | null>(null);
+  const buscaDebounced = useDebouncedValue(termoBusca.trim(), 300);
 
   const fornecedoresOrdenados = useMemo(
     () =>
@@ -81,6 +83,12 @@ export function ContasPagarPage() {
   useEffect(() => {
     let ativo = true;
 
+    if (buscaDebounced !== termoBusca.trim()) {
+      return () => {
+        ativo = false;
+      };
+    }
+
     async function carregarContas() {
       try {
         setLoading(true);
@@ -91,7 +99,7 @@ export function ContasPagarPage() {
           fornecedorId: fornecedorFiltro
             ? Number(fornecedorFiltro)
             : undefined,
-          busca: termoBusca.trim() || undefined,
+          busca: buscaDebounced || undefined,
           status: statusFiltro === "todos" ? undefined : statusFiltro,
           dataInicio: dataInicio || undefined,
           dataFim: dataFim || undefined,
@@ -132,6 +140,7 @@ export function ContasPagarPage() {
   }, [
     paginaAtual,
     termoBusca,
+    buscaDebounced,
     fornecedorFiltro,
     statusFiltro,
     dataInicio,
@@ -320,7 +329,7 @@ export function ContasPagarPage() {
             </button>
           </div>
         }
-        loading={loading}
+        loading={loading || buscaDebounced !== termoBusca.trim()}
         totalItems={totalRegistros}
         currentPage={paginaAtual}
         itemsPerPage={10}
