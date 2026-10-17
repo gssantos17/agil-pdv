@@ -195,6 +195,11 @@ export function VendaConcluidaModal({
               </dd>
             </div>
 
+            {(venda.acrescimo ?? 0) > 0 && <div className="flex items-center justify-between gap-4 py-3">
+              <dt className="text-sm text-[var(--text-muted)]">Acréscimo por forma de pagamento</dt>
+              <dd className="text-sm font-semibold text-[var(--text-strong)]">{formatadorMoeda.format(venda.acrescimo ?? 0)}</dd>
+            </div>}
+
             <div className="flex items-center justify-between gap-4 py-3">
               <dt className="text-sm text-[var(--text-muted)]">
                 Subtotal

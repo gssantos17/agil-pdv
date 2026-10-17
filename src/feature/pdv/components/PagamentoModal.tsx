@@ -27,6 +27,9 @@ import {
   paraCentavos,
 } from "../../../domain/pdv/calculators";
 import { pagamentoPermitidoPorVoucher } from "../../../domain/pdv/rules";
+import { calcularAcrescimosPagamento, calcularTotalPago, calcularValorComAcrescimoPagamento } from "../../../domain/pdv/calculators";
+import { regraPrecoPagamentoService } from "../../../services/regraPrecoPagamentoService";
+import { nomeFormaPagamentoRegra } from "../../regra-preco-pagamento/constants";
 
 import {
   FormaPagamento,
@@ -152,6 +155,8 @@ export function PagamentoModal({
   const pagamentos = usePdvStore(
     (state) => state.pagamentos
   );
+  const regrasPrecoPagamento = usePdvStore((state) => state.regrasPrecoPagamento);
+  const definirRegrasPrecoPagamento = usePdvStore((state) => state.definirRegrasPrecoPagamento);
 
   const voucher = usePdvStore(
     (state) => state.voucher
@@ -168,6 +173,7 @@ export function PagamentoModal({
   const obterTotal = usePdvStore(
     (state) => state.obterTotal
   );
+  const obterTotalBase = usePdvStore((state) => state.obterTotalBase);
 
   const obterTotalPago = usePdvStore(
     (state) => state.obterTotalPago
@@ -196,9 +202,14 @@ export function PagamentoModal({
     useState(false);
   const [previousOpen, setPreviousOpen] =
     useState(false);
+  const [carregandoRegras, setCarregandoRegras] = useState(false);
+  const [regrasCarregadas, setRegrasCarregadas] = useState(false);
+  const [falhaCarregamentoRegras, setFalhaCarregamentoRegras] = useState(false);
 
+  const totalBaseVenda = obterTotalBase();
   const totalVenda = obterTotal();
   const totalPago = obterTotalPago();
+  const totalPagoBase = calcularTotalPago(pagamentos);
   const troco = obterTroco();
 
   const pagamentosIncompativeisVoucher = useMemo(
@@ -218,15 +229,15 @@ export function PagamentoModal({
 
   const totalPagoSemPagamentoSelecionado =
     deCentavos(
-      paraCentavos(totalPago) -
+      paraCentavos(totalPagoBase) -
         paraCentavos(pagamentoSelecionado?.valor ?? 0)
     );
 
   const valorRestante = Math.max(
     deCentavos(
       Math.max(
-        paraCentavos(totalVenda) -
-          paraCentavos(totalPago),
+        paraCentavos(totalBaseVenda) -
+          paraCentavos(totalPagoBase),
         0
       )
     ),
@@ -236,7 +247,7 @@ export function PagamentoModal({
   const valorRestanteSemPagamentoSelecionado =
     deCentavos(
       Math.max(
-        paraCentavos(totalVenda) -
+        paraCentavos(totalBaseVenda) -
           paraCentavos(totalPagoSemPagamentoSelecionado),
         0
       )
@@ -244,6 +255,18 @@ export function PagamentoModal({
 
   const valorPagamentoNumero =
     converterMoedaParaNumero(valorPagamento);
+
+  const regraPagamentoAtual = regrasPrecoPagamento.find((regra) => regra.ativo && regra.formaPagamento === formaPagamento);
+  const acrescimoPagamentoAtual = regraPagamentoAtual
+    ? deCentavos(Math.round(paraCentavos(Math.max(valorPagamentoNumero, 0)) * regraPagamentoAtual.percentualAcrescimo / 100))
+    : 0;
+  const pagamentosPrevistos = [
+    ...pagamentos.filter((pagamento) => pagamento.formaPagamento !== formaPagamento),
+    ...(valorPagamentoNumero > 0 ? [{ formaPagamento, valor: valorPagamentoNumero }] : []),
+  ];
+  const totalFinalPrevisto = deCentavos(
+    paraCentavos(totalBaseVenda) + paraCentavos(calcularAcrescimosPagamento(pagamentosPrevistos, regrasPrecoPagamento)),
+  );
 
   const valorPagamentoValido =
     Number.isFinite(valorPagamentoNumero) &&
@@ -266,18 +289,21 @@ export function PagamentoModal({
     paraCentavos(valorPagamentoNumero);
 
   const pagamentoAtualCompletaVenda =
-    totalVenda > 0 &&
+    totalBaseVenda > 0 &&
     valorPagamentoValido &&
     crediarioValido &&
     valorPodeUltrapassarRestante &&
-    totalComPagamentoAtual >= paraCentavos(totalVenda);
+    totalComPagamentoAtual >= paraCentavos(totalBaseVenda);
 
   const pagamentoJaCompleto =
-    totalVenda > 0 &&
-    paraCentavos(totalPago) >=
-      paraCentavos(totalVenda);
+    totalBaseVenda > 0 &&
+    paraCentavos(totalPagoBase) >=
+      paraCentavos(totalBaseVenda);
 
   const podeFinalizar =
+    !carregandoRegras &&
+    regrasCarregadas &&
+    !falhaCarregamentoRegras &&
     pagamentosIncompativeisVoucher.length === 0 &&
     (pagamentoJaCompleto || pagamentoAtualCompletaVenda);
 
@@ -309,6 +335,24 @@ export function PagamentoModal({
     if (!aberto) {
       return;
     }
+
+    setCarregandoRegras(true);
+    setRegrasCarregadas(false);
+    setFalhaCarregamentoRegras(false);
+    void regraPrecoPagamentoService.listarAtivas()
+      .then((regras) => {
+        definirRegrasPrecoPagamento(regras);
+        setRegrasCarregadas(true);
+      })
+      .catch((error: unknown) => {
+        setFalhaCarregamentoRegras(true);
+        setErro(error instanceof Error ? error.message : "Não foi possível consultar as regras de acréscimo.");
+      })
+      .finally(() => setCarregandoRegras(false));
+  }, [aberto, definirRegrasPrecoPagamento]);
+
+  useEffect(() => {
+    if (!aberto) return;
 
     const timeout = window.setTimeout(() => {
       valorInputRef.current?.focus();
@@ -406,12 +450,12 @@ export function PagamentoModal({
     );
 
     const totalPagoSemPagamentoAtual =
-      paraCentavos(totalPago) -
+      paraCentavos(totalPagoBase) -
       paraCentavos(pagamentoAtual?.valor ?? 0);
 
     const valorRestanteSemPagamentoAtual =
       Math.max(
-        paraCentavos(totalVenda) -
+        paraCentavos(totalBaseVenda) -
           totalPagoSemPagamentoAtual,
         0
       );
@@ -455,7 +499,7 @@ export function PagamentoModal({
     );
 
     const totalPagoSemPagamentoAtual =
-      paraCentavos(totalPago) -
+      paraCentavos(totalPagoBase) -
       paraCentavos(pagamentoExistente?.valor ?? 0);
 
     const novoTotalPago =
@@ -463,7 +507,7 @@ export function PagamentoModal({
       paraCentavos(pagamento.valor);
 
     const novoValorRestante = Math.max(
-      paraCentavos(totalVenda) - novoTotalPago,
+      paraCentavos(totalBaseVenda) - novoTotalPago,
       0
     );
     try {
@@ -498,11 +542,11 @@ export function PagamentoModal({
     );
 
     const totalAposRemocao =
-      paraCentavos(totalPago) -
+      paraCentavos(totalPagoBase) -
       paraCentavos(pagamentoRemovido?.valor ?? 0);
 
     const restanteAposRemocao = Math.max(
-      paraCentavos(totalVenda) - totalAposRemocao,
+      paraCentavos(totalBaseVenda) - totalAposRemocao,
       0
     );
 
@@ -614,7 +658,7 @@ export function PagamentoModal({
             </p>
 
             <strong className="mt-1 block text-lg font-semibold text-[var(--text-strong)]">
-              {formatadorMoeda.format(totalVenda)}
+              {formatadorMoeda.format(totalFinalPrevisto)}
             </strong>
           </div>
 
@@ -723,6 +767,10 @@ export function PagamentoModal({
               Valor
             </label>
 
+            <p className="mb-2 text-xs text-[var(--text-muted)]">
+              Informe a parte do total destinada a esta forma de pagamento, antes de eventual acréscimo.
+            </p>
+
             <CurrencyInput
               ref={valorInputRef}
               id="valorPagamento"
@@ -739,6 +787,11 @@ export function PagamentoModal({
               autoComplete="off"
               disabled={confirmando}
             />
+            {regraPagamentoAtual && acrescimoPagamentoAtual > 0 && (
+              <p className="mt-2 text-xs text-[var(--text-muted)]">
+                {nomeFormaPagamentoRegra[formaPagamento] ?? "Esta forma"}: acréscimo de {regraPagamentoAtual.percentualAcrescimo}% ({formatadorMoeda.format(acrescimoPagamentoAtual)}). O valor final desta parcela será {formatadorMoeda.format(deCentavos(paraCentavos(valorPagamentoNumero) + paraCentavos(acrescimoPagamentoAtual)))}.
+              </p>
+            )}
           </div>
 
           <button
@@ -747,6 +800,9 @@ export function PagamentoModal({
               confirmando ||
               !valorPagamento ||
               totalVenda <= 0 ||
+              carregandoRegras ||
+              !regrasCarregadas ||
+              falhaCarregamentoRegras ||
               !formaSelecionadaPermitidaVoucher
             }
             className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface-secondary)] disabled:cursor-not-allowed disabled:opacity-50"
@@ -797,7 +853,9 @@ export function PagamentoModal({
                           </strong>
 
                           <span className="mt-1 block text-xs text-[var(--text-muted)]">
-                            Pagamento informado
+                            {regrasPrecoPagamento.some((regra) => regra.ativo && regra.formaPagamento === pagamento.formaPagamento)
+                              ? `${formatadorMoeda.format(pagamento.valor)} de base + ${formatadorMoeda.format(calcularValorComAcrescimoPagamento(pagamento, regrasPrecoPagamento) - pagamento.valor)} de acréscimo`
+                              : "Pagamento informado"}
                           </span>
                         </div>
                       </div>
@@ -805,7 +863,7 @@ export function PagamentoModal({
                       <div className="flex shrink-0 items-center gap-3">
                         <strong className="text-sm font-semibold text-[var(--text-strong)]">
                           {formatadorMoeda.format(
-                            pagamento.valor
+                            calcularValorComAcrescimoPagamento(pagamento, regrasPrecoPagamento)
                           )}
                         </strong>
 

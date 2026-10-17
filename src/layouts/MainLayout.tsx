@@ -11,6 +11,7 @@ import {
   Menu,
   Package,
   ReceiptText,
+  Percent,
   Settings,
   ShoppingCart,
   Tags,
@@ -169,6 +170,12 @@ const menuGroups: MenuGroup[] = [
         label: "Vouchers",
         path: "/vouchers",
         icon: BadgePercent,
+        adminOnly: true,
+      },
+      {
+        label: "Acréscimos por pagamento",
+        path: "/configuracoes/acrescimos-pagamento",
+        icon: Percent,
         adminOnly: true,
       },
       {

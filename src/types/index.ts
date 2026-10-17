@@ -14,3 +14,4 @@ export * from "./financeiro";
 export * from "../domain/relatorios/types";
 export * from "../domain/empresa/types";
 export * from "./voucher";
+export * from "./regra-preco-pagamento";

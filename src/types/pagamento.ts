@@ -10,4 +10,7 @@ export interface Pagamento {
   formaPagamento: FormaPagamento;
   codigoFormaPagamento: string | null;
   valor: number;
+  valorBase?: number;
+  percentualAcrescimo?: number;
+  valorAcrescimo?: number;
 }

@@ -6,6 +6,7 @@ import {
 
 import type { ItemPdv } from "./types";
 import type { VoucherAplicacao } from "../../types/voucher";
+import type { RegraPrecoPagamento } from "../../types/regra-preco-pagamento";
 
 export function obterPassoQuantidade(
   unidadeMedida: UnidadeMedida
@@ -169,6 +170,25 @@ export function calcularTotalPago(
   );
 
   return deCentavos(totalEmCentavos);
+}
+
+export function calcularAcrescimosPagamento(
+  pagamentos: Array<Pick<CriarPagamentoRequest, "formaPagamento" | "valor">>,
+  regras: RegraPrecoPagamento[],
+): number {
+  const porForma = new Map(regras.filter((regra) => regra.ativo).map((regra) => [regra.formaPagamento, regra.percentualAcrescimo]));
+  const centavos = pagamentos.reduce((total, pagamento) => {
+    const percentual = porForma.get(pagamento.formaPagamento) ?? 0;
+    return total + Math.round(paraCentavos(pagamento.valor) * percentual / 100);
+  }, 0);
+  return deCentavos(centavos);
+}
+
+export function calcularValorComAcrescimoPagamento(
+  pagamento: Pick<CriarPagamentoRequest, "formaPagamento" | "valor">,
+  regras: RegraPrecoPagamento[],
+): number {
+  return deCentavos(paraCentavos(pagamento.valor) + paraCentavos(calcularAcrescimosPagamento([pagamento], regras)));
 }
 
 export function limitarDescontoAoSubtotal(

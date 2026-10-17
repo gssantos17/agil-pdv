@@ -344,6 +344,11 @@ export function DetalhesVendaModal({
               </dd>
             </div>
 
+            {(venda.acrescimo ?? 0) > 0 && <div className="flex items-center justify-between gap-4">
+              <dt className="text-[var(--text-muted)]">Acréscimo por forma de pagamento</dt>
+              <dd className="font-semibold text-[var(--text-strong)]">{formatadorMoeda.format(venda.acrescimo ?? 0)}</dd>
+            </div>}
+
             <div className="flex items-center justify-between gap-4">
               <dt className="text-[var(--text-muted)]">
                 {venda.voucherCodigo ? `Voucher ${venda.voucherCodigo}` : "Desconto"}

@@ -38,6 +38,7 @@ export interface Venda {
   enderecoEntrega?: string | null;
   subtotal: number;
   desconto: number;
+  acrescimo?: number;
   voucherCodigo?: string | null;
   voucherPercentual?: number | null;
   voucherCategoriaDescricao?: string | null;

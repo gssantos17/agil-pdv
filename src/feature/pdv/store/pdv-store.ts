@@ -1,7 +1,7 @@
 import { create } from "zustand";
 
 import { vendaService } from "../../../services/vendaService";
-import type { VoucherAplicacao } from "../../../types";
+import type { RegraPrecoPagamento, VoucherAplicacao } from "../../../types";
 
 import { useAuthStore } from "../../auth/store/auth-store";
 import { useCaixaStore } from "../../caixa/store/caixa-store";
@@ -17,6 +17,7 @@ import {
 import {
   ajustarPagamentosAoTotal,
   calcularDescontoVoucher,
+  calcularAcrescimosPagamento,
   calcularSubtotal,
   calcularTotalPago,
   deCentavos,
@@ -41,6 +42,7 @@ interface PdvState {
   itens: ItemPdv[];
   desconto: number;
   voucher: VoucherAplicacao | null;
+  regrasPrecoPagamento: RegraPrecoPagamento[];
   pagamentos: CriarPagamentoRequest[];
 
   loading: boolean;
@@ -62,6 +64,7 @@ interface PdvState {
   ) => void;
 
   definirVoucher: (voucher: VoucherAplicacao | null) => void;
+  definirRegrasPrecoPagamento: (regras: RegraPrecoPagamento[]) => void;
 
   adicionarPagamento: (
     pagamento: CriarPagamentoRequest
@@ -75,6 +78,7 @@ interface PdvState {
 
   obterSubtotal: () => number;
   obterTotal: () => number;
+  obterTotalBase: () => number;
   obterTotalPago: () => number;
   obterTroco: () => number;
 
@@ -90,6 +94,7 @@ export const usePdvStore = create<PdvState>(
     itens: [],
     desconto: 0,
     voucher: null,
+    regrasPrecoPagamento: [],
     pagamentos: [],
 
     loading: false,
@@ -269,6 +274,10 @@ export const usePdvStore = create<PdvState>(
       set((state) => ({ voucher, desconto: calcularDescontoVoucher(state.itens, voucher) }));
     },
 
+    definirRegrasPrecoPagamento(regrasPrecoPagamento) {
+      set({ regrasPrecoPagamento });
+    },
+
     adicionarPagamento(
       pagamento
     ) {
@@ -341,13 +350,18 @@ export const usePdvStore = create<PdvState>(
         paraCentavos(subtotal) -
         paraCentavos(get().desconto);
 
-      return deCentavos(Math.max(total, 0));
+      const totalBase = deCentavos(Math.max(total, 0));
+      return deCentavos(paraCentavos(totalBase) + paraCentavos(calcularAcrescimosPagamento(get().pagamentos, get().regrasPrecoPagamento)));
+    },
+
+    obterTotalBase() {
+      const subtotal = calcularSubtotal(get().itens);
+      return deCentavos(Math.max(paraCentavos(subtotal) - paraCentavos(get().desconto), 0));
     },
 
     obterTotalPago() {
-      return calcularTotalPago(
-        get().pagamentos
-      );
+      const { pagamentos, regrasPrecoPagamento } = get();
+      return deCentavos(paraCentavos(calcularTotalPago(pagamentos)) + paraCentavos(calcularAcrescimosPagamento(pagamentos, regrasPrecoPagamento)));
     },
 
     obterTroco() {
@@ -387,6 +401,9 @@ export const usePdvStore = create<PdvState>(
       const totalVenda =
         get().obterTotal();
 
+      const totalBaseVenda =
+        get().obterTotalBase();
+
       const totalPago =
         get().obterTotalPago();
 
@@ -402,7 +419,7 @@ export const usePdvStore = create<PdvState>(
       const pagamentosParaFinalizar =
         ajustarPagamentosAoTotal(
           pagamentos,
-          totalVenda
+          totalBaseVenda
         );
 
       set({ loading: true });
