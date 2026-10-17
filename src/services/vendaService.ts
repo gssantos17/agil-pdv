@@ -1,4 +1,5 @@
 import { api } from "./api";
+import { obterMensagemErroApi } from "../utils/api-error";
 
 import type {
   ApiResponse,
@@ -8,12 +9,19 @@ import type {
 
 export const vendaService = {
   async finalizar(request: CriarVendaRequest): Promise<Venda> {
-    const { data } = await api.post<ApiResponse<Venda>>(
-      "/Vendas",
-      request
-    );
+    try {
+      const { data } = await api.post<ApiResponse<Venda>>(
+        "/Vendas",
+        request
+      );
 
-    return data.dados;
+      return data.dados;
+    } catch (error) {
+      throw new Error(
+        obterMensagemErroApi(error, "Não foi possível finalizar a venda."),
+        { cause: error },
+      );
+    }
   },
 
   async buscarPorId(id: number): Promise<Venda> {

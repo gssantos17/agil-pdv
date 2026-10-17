@@ -39,8 +39,8 @@ export function VoucherForm({
 
       <label className="text-sm font-medium">
         Categoria
-        <select required value={formulario.categoriaId || ""} onChange={(evento) => onChange({ ...formulario, categoriaId: Number(evento.target.value) })} className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
-          <option value="">Selecione</option>
+        <select value={formulario.categoriaId ?? ""} onChange={(evento) => onChange({ ...formulario, categoriaId: evento.target.value ? Number(evento.target.value) : null })} className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
+          <option value="">Todas as categorias</option>
           {categorias.map((categoria) => <option key={categoria.id} value={categoria.id}>{categoria.descricao}</option>)}
         </select>
       </label>

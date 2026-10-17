@@ -148,7 +148,7 @@ export function calcularDescontoVoucher(
   if (!voucher) return 0;
 
   const subtotalElegivel = calcularSubtotal(
-    itens.filter((item) => item.categoriaId === voucher.categoriaId)
+    itens.filter((item) => voucher.categoriaId === null || item.categoriaId === voucher.categoriaId)
   );
   const subtotalCentavos = paraCentavos(subtotalElegivel);
   const percentualEmCentavos = Math.round(voucher.percentual * 100);

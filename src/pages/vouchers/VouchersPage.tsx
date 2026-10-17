@@ -21,7 +21,7 @@ export function VouchersPage() {
       <header>
         <h1 className="text-2xl font-bold text-[var(--text-strong)]">Vouchers</h1>
         <p className="mt-1 text-sm text-[var(--text-muted)]">
-          Crie cupons percentuais vinculados a uma categoria, com validade, limite de usos e formas de pagamento.
+          Crie cupons percentuais para uma categoria específica ou para todas, com validade, limite de usos e formas de pagamento.
         </p>
       </header>
 

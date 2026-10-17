@@ -1,6 +1,8 @@
 import {
   type CriarPagamentoRequest,
   type ProdutoPdv,
+  type VoucherAplicacao,
+  FormaPagamento,
   UnidadeMedida,
 } from "../../types";
 
@@ -11,6 +13,13 @@ import {
 } from "./calculators";
 
 import type { ItemPdv } from "./types";
+
+export function pagamentoPermitidoPorVoucher(
+  voucher: Pick<VoucherAplicacao, "formasPagamento"> | null,
+  formaPagamento: FormaPagamento,
+): boolean {
+  return !voucher || voucher.formasPagamento.includes(formaPagamento);
+}
 
 export function validarQuantidadeAdicional(
   quantidade: number,

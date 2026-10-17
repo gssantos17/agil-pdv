@@ -7,7 +7,7 @@ import type { Categoria, Voucher, VoucherRequest } from "../../../types";
 
 export interface VoucherFormValues {
   codigo: string;
-  categoriaId: number;
+  categoriaId: number | null;
   percentual: number;
   validoDe: string;
   validoAte: string;
@@ -18,7 +18,7 @@ export interface VoucherFormValues {
 
 const formVazio: VoucherFormValues = {
   codigo: "",
-  categoriaId: 0,
+  categoriaId: null,
   percentual: 10,
   validoDe: "",
   validoAte: "",
@@ -40,18 +40,26 @@ export function useVouchers() {
   const [carregando, setCarregando] = useState(true);
 
   const carregar = useCallback(async () => {
-    const [lista, listaCategorias] = await Promise.all([
+    const [resultadoVouchers, resultadoCategorias] = await Promise.allSettled([
       voucherService.listar(),
       categoriaService.listar(),
     ]);
-    setVouchers(lista);
-    setCategorias(listaCategorias);
+
+    if (resultadoVouchers.status === "fulfilled") {
+      setVouchers(resultadoVouchers.value);
+    } else {
+      toast.error("Não foi possível carregar os vouchers.");
+    }
+
+    if (resultadoCategorias.status === "fulfilled") {
+      setCategorias(resultadoCategorias.value);
+    } else {
+      toast.error("Não foi possível carregar as categorias.");
+    }
   }, []);
 
   useEffect(() => {
-    void carregar()
-      .catch(() => toast.error("Não foi possível carregar vouchers e categorias."))
-      .finally(() => setCarregando(false));
+    void carregar().finally(() => setCarregando(false));
   }, [carregar]);
 
   function editar(voucher: Voucher) {
@@ -80,7 +88,7 @@ export function useVouchers() {
 
     const request: VoucherRequest = {
       codigo: formulario.codigo.trim(),
-      categoriaId: Number(formulario.categoriaId),
+      categoriaId: formulario.categoriaId,
       percentual: Number(formulario.percentual),
       validoDe: formulario.validoDe
         ? new Date(formulario.validoDe).toISOString()

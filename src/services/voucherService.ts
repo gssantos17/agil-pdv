@@ -1,4 +1,5 @@
 import { api } from "./api";
+import { obterMensagemErroApi } from "../utils/api-error";
 import type { ApiResponse, ItemValidacaoVoucher, Voucher, VoucherAplicacao, VoucherRequest } from "../types";
 
 export const voucherService = {
@@ -14,7 +15,14 @@ export const voucherService = {
     await api.put(`/Vouchers/${id}`, request);
   },
   async validar(codigo: string, itens: ItemValidacaoVoucher[]): Promise<VoucherAplicacao> {
-    const { data } = await api.post<ApiResponse<VoucherAplicacao>>("/Vouchers/validar", { codigo, itens });
-    return data.dados;
+    try {
+      const { data } = await api.post<ApiResponse<VoucherAplicacao>>("/Vouchers/validar", { codigo, itens });
+      return data.dados;
+    } catch (error) {
+      throw new Error(
+        obterMensagemErroApi(error, "Não foi possível validar o voucher."),
+        { cause: error },
+      );
+    }
   },
 };

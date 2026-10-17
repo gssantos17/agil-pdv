@@ -3,7 +3,7 @@ import type { FormaPagamento } from "./enums";
 export interface Voucher {
   id: number;
   codigo: string;
-  categoriaId: number;
+  categoriaId: number | null;
   categoriaDescricao: string;
   percentual: number;
   ativo: boolean;
@@ -16,7 +16,7 @@ export interface Voucher {
 
 export interface VoucherRequest {
   codigo: string;
-  categoriaId: number;
+  categoriaId: number | null;
   percentual: number;
   validoDe: string | null;
   validoAte: string | null;
@@ -33,7 +33,7 @@ export interface ItemValidacaoVoucher {
 export interface VoucherAplicacao {
   voucherId: number;
   codigo: string;
-  categoriaId: number;
+  categoriaId: number | null;
   categoriaDescricao: string;
   percentual: number;
   subtotalElegivel: number;

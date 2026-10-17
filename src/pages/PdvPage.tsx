@@ -354,9 +354,11 @@ export function PdvPage() {
         error
       );
 
-      toast.error(
-        "Não foi possível finalizar a venda."
-      );
+      toast.error("Não foi possível finalizar a venda.", {
+        description: error instanceof Error && error.message
+          ? error.message
+          : "Confira os dados do pagamento e tente novamente.",
+      });
 
       throw error;
     }

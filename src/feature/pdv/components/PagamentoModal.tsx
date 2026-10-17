@@ -26,6 +26,7 @@ import {
   deCentavos,
   paraCentavos,
 } from "../../../domain/pdv/calculators";
+import { pagamentoPermitidoPorVoucher } from "../../../domain/pdv/rules";
 
 import {
   FormaPagamento,
@@ -152,6 +153,10 @@ export function PagamentoModal({
     (state) => state.pagamentos
   );
 
+  const voucher = usePdvStore(
+    (state) => state.voucher
+  );
+
   const adicionarPagamento = usePdvStore(
     (state) => state.adicionarPagamento
   );
@@ -195,6 +200,16 @@ export function PagamentoModal({
   const totalVenda = obterTotal();
   const totalPago = obterTotalPago();
   const troco = obterTroco();
+
+  const pagamentosIncompativeisVoucher = useMemo(
+    () => voucher
+      ? pagamentos.filter((pagamento) => !pagamentoPermitidoPorVoucher(voucher, pagamento.formaPagamento))
+      : [],
+    [pagamentos, voucher]
+  );
+
+  const formaSelecionadaPermitidaVoucher =
+    pagamentoPermitidoPorVoucher(voucher, formaPagamento);
 
   const pagamentoSelecionado = pagamentos.find(
     (pagamento) =>
@@ -263,8 +278,8 @@ export function PagamentoModal({
       paraCentavos(totalVenda);
 
   const podeFinalizar =
-    pagamentoJaCompleto ||
-    pagamentoAtualCompletaVenda;
+    pagamentosIncompativeisVoucher.length === 0 &&
+    (pagamentoJaCompleto || pagamentoAtualCompletaVenda);
 
   const formasJaUtilizadas = useMemo(
     () =>
@@ -360,6 +375,16 @@ export function PagamentoModal({
         "Informe um valor de pagamento maior que zero."
       );
 
+      return null;
+    }
+
+    if (voucher && !pagamentoPermitidoPorVoucher(voucher, formaPagamento)) {
+      const formasAceitas = voucher.formasPagamento
+        .map(obterDescricaoFormaPagamento)
+        .join(", ");
+      setErro(
+        `O voucher ${voucher.codigo} não aceita ${obterDescricaoFormaPagamento(formaPagamento)}. Formas aceitas: ${formasAceitas}.`
+      );
       return null;
     }
 
@@ -683,6 +708,11 @@ export function PagamentoModal({
                 )
               )}
             </select>
+            {voucher && !formaSelecionadaPermitidaVoucher && (
+              <p role="status" className="mt-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
+                O voucher {voucher.codigo} não aceita esta forma de pagamento. Aceitas: {voucher.formasPagamento.map(obterDescricaoFormaPagamento).join(", ")}.
+              </p>
+            )}
           </div>
 
           <div>
@@ -716,7 +746,8 @@ export function PagamentoModal({
             disabled={
               confirmando ||
               !valorPagamento ||
-              totalVenda <= 0
+              totalVenda <= 0 ||
+              !formaSelecionadaPermitidaVoucher
             }
             className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold text-[var(--text-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface-secondary)] disabled:cursor-not-allowed disabled:opacity-50"
           >
@@ -799,6 +830,12 @@ export function PagamentoModal({
                 }
               )}
             </div>
+          </div>
+        )}
+
+        {pagamentosIncompativeisVoucher.length > 0 && voucher && (
+          <div role="alert" aria-live="assertive" className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
+            O voucher {voucher.codigo} não permite {pagamentosIncompativeisVoucher.map((pagamento) => obterDescricaoFormaPagamento(pagamento.formaPagamento)).join(", ")}. Remova esses pagamentos ou retire o voucher para continuar.
           </div>
         )}
 
